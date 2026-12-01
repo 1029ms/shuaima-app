@@ -1111,7 +1111,7 @@ input, select, textarea { background: var(--field-bg); color: var(--ink); border
       <a class="nav-item" data-route="plan" href="#/plan"><span class="nav-icon">📋</span><span class="nav-text">今日计划</span></a>
       <a class="nav-item" data-route="fitness" href="#/fitness"><span class="nav-icon">💪</span><span class="nav-text">健身计划</span></a>
       <a class="nav-item" data-route="diet" href="#/diet"><span class="nav-icon">🍱</span><span class="nav-text">饮食计划</span></a>
-      <a class="nav-item" data-route="settings" href="#/settings"><span class="nav-icon">⚙️</span><span class="nav-text">数据与设置</span></a>
+      <a class="nav-item" data-route="settings" href="#/settings"><span class="nav-icon">⚙️</span><span class="nav-text">设置</span></a>
     </nav>
     <div class="sidebar-foot">
       <div class="sidebar-note">数据保存在 D 盘</div>
@@ -2257,6 +2257,32 @@ function render(view) {
       <div class="home-hint">${total ? `今天还有 ${total - done} 件事没完成` : '今天还没有安排，先去今日计划列几件'}</div>
     </div>
 
+    <section class="card">
+      <div class="card-head"><h2>今日总览</h2><span class="muted">今天</span></div>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">今日计划</div>
+          <div class="stat-big">${done}/${total}</div>
+          <div class="stat-sub">${total ? (done === total ? '今天全部完成' : `还有 ${total - done} 件没做`) : '还没列计划'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">今日摄入热量</div>
+          <div class="stat-big">${todayCal}<span class="unit"> 千卡</span></div>
+          <div class="stat-sub">${goal > 0 ? (todayCal <= goal ? `还剩 ${goal - todayCal} 千卡额度` : `超出 ${todayCal - goal} 千卡`) : '未设置目标'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">今日训练</div>
+          <div class="stat-big">${workoutsToday.length}<span class="unit"> 次</span></div>
+          <div class="stat-sub">${workoutsToday.length ? esc(formatMinutes(sum(workoutsToday, (w) => w.durationMin))) : '今天还没练'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">本周训练</div>
+          <div class="stat-big">${weekWorkouts.length}<span class="unit"> 次</span></div>
+          <div class="stat-sub">${esc(formatMinutes(weekWorkoutMin))}</div>
+        </div>
+      </div>
+    </section>
+
     <div class="grid-2">
       <section class="card">
         <div class="card-head">
@@ -3271,27 +3297,12 @@ return { render };
 
 __modules['settings'] = (function () {
 'use strict';
-const { S, commit, defaultData, exportBackup, openFolder, fetchInfo, importData, OFFLINE } = __modules['store'];
-const { esc, sum, todayKey, weekKeys, formatMinutes, showToast, openFormModal, readFileAsText } = __modules['utils'];
+const { S, commit, OFFLINE } = __modules['store'];
+const { esc, showToast } = __modules['utils'];
 const { THEMES, PATTERNS, applyTheme, normalizeTheme, themeById, computeBg, computeNavBg } = __modules['theme'];
 
 
 
-
-function fmtTime(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return '—';
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-
-function fmtSize(bytes) {
-  const b = Number(bytes) || 0;
-  if (b < 1024) return `${b} B`;
-  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
-  return `${(b / 1024 / 1024).toFixed(2)} MB`;
-}
 
 function render(view) {
   const d = S.data;
@@ -3301,84 +3312,7 @@ function render(view) {
   const bgColor = computeBg(theme);
   const navColor = computeNavBg(bgColor);
 
-  /* 今日总览 */
-  const today = todayKey();
-  const todayPlans = d.plans[today] || [];
-  const todayDone = todayPlans.filter((t) => t.done).length;
-  const todayCal = Math.round(sum(d.meals.filter((m) => m.date === today), (m) => m.cal));
-  const todayWorkouts = d.workouts.filter((w) => w.date === today);
-  const todayWorkoutMin = sum(todayWorkouts, (w) => w.durationMin);
-  const week = weekKeys(today, d.settings.weekStart);
-  const weekWorkouts = d.workouts.filter((w) => week.includes(w.date));
-
   view.innerHTML = `
-    <div class="grid-2">
-      <section class="card">
-        <div class="card-head"><h2>数据位置</h2><span class="muted">${OFFLINE ? '数据在手机浏览器里' : '全部保存在 D 盘'}</span></div>
-        ${
-          OFFLINE
-            ? `<div class="kv-list">
-          <div class="kv"><span class="kv-key">存储方式</span><span class="kv-val">手机浏览器本地存储（localStorage）</span></div>
-          <div class="kv"><span class="kv-key">数据大小</span><span class="kv-val" id="data-size">读取中…</span></div>
-          <div class="kv"><span class="kv-key">最后保存</span><span class="kv-val">${esc(fmtTime(d.updatedAt))}</span></div>
-        </div>
-        <div class="warn-box">数据只存在这个手机浏览器里：清理浏览器数据、换浏览器、卸载或换手机都会丢失，请定期用下面“导出备份”存一份 JSON。</div>`
-            : `<div class="kv-list">
-          <div class="kv"><span class="kv-key">数据文件</span><span class="kv-val mono" id="data-path">D:\\帅马的APP\\数据\\data.json</span></div>
-          <div class="kv"><span class="kv-key">自动备份</span><span class="kv-val mono">D:\\帅马的APP\\数据\\备份\\</span></div>
-          <div class="kv"><span class="kv-key">手动导出</span><span class="kv-val mono">D:\\帅马的APP\\数据\\导出\\</span></div>
-          <div class="kv"><span class="kv-key">数据大小</span><span class="kv-val" id="data-size">读取中…</span></div>
-          <div class="kv"><span class="kv-key">最后保存</span><span class="kv-val">${esc(fmtTime(d.updatedAt))}</span></div>
-        </div>
-        <div class="form-actions">
-          <button class="btn ghost" data-act="open-data">打开数据文件夹</button>
-          <button class="btn ghost" data-act="open-app">打开程序文件夹</button>
-        </div>`
-        }
-      </section>
-
-      <section class="card">
-        <div class="card-head"><h2>备份与恢复</h2><span class="muted">建议定期导出一次</span></div>
-        <p class="card-text">${OFFLINE
-          ? '导出会下载一个 JSON 备份文件到手机的“下载”文件夹；导入时从手机文件里选备份即可。导入会覆盖当前全部数据，请先确认。'
-          : '导出会在“导出”文件夹里生成带日期时间的备份文件，可以直接复制到 U 盘或网盘。导入会覆盖当前全部数据，请先确认。'}</p>
-        <div class="form-actions">
-          <button class="btn primary" data-act="export">导出备份</button>
-          <button class="btn ghost" data-act="import">导入恢复</button>
-          <button class="btn ghost danger-text" data-act="clear">清空数据</button>
-        </div>
-        <input type="file" id="import-file" accept=".json,application/json" class="hidden">
-        <div class="muted" id="export-result"></div>
-      </section>
-    </div>
-
-    <section class="card">
-      <div class="card-head"><h2>今日总览</h2><span class="muted">今天</span></div>
-      <div class="stat-grid">
-        <div class="stat">
-          <div class="stat-label">今日计划</div>
-          <div class="stat-big">${todayDone}/${todayPlans.length}</div>
-          <div class="stat-sub">${todayPlans.length ? (todayDone === todayPlans.length ? '今天全部完成' : `还有 ${todayPlans.length - todayDone} 件没做`) : '还没列计划'}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">今日摄入热量</div>
-          <div class="stat-big">${todayCal}<span class="unit"> 千卡</span></div>
-          <div class="stat-sub">${goal > 0 ? (todayCal <= goal ? `还剩 ${goal - todayCal} 千卡额度` : `超出 ${todayCal - goal} 千卡`) : '未设置目标'}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">今日训练</div>
-          <div class="stat-big">${todayWorkouts.length}<span class="unit"> 次</span></div>
-          <div class="stat-sub">${todayWorkouts.length ? esc(formatMinutes(todayWorkoutMin)) : '今天还没练'}</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">本周训练</div>
-          <div class="stat-big">${weekWorkouts.length}<span class="unit"> 次</span></div>
-          <div class="stat-sub">${esc(formatMinutes(sum(weekWorkouts, (w) => w.durationMin)))}</div>
-        </div>
-      </div>
-      <a class="card-link" href="#/home">回到首页看完整总览 →</a>
-    </section>
-
     <section class="card">
       <div class="card-head"><h2>偏好设置</h2><span class="muted">改完立即生效并保存</span></div>
       <div class="form-row">
@@ -3438,34 +3372,14 @@ function render(view) {
     <section class="card">
       <div class="card-head"><h2>关于</h2></div>
       <div class="kv-list">
-        <div class="kv"><span class="kv-key">版本</span><span class="kv-val">帅马的APP · 第四版</span></div>
+        <div class="kv"><span class="kv-key">版本</span><span class="kv-val">帅马的APP · 第五版</span></div>
         <div class="kv"><span class="kv-key">运行方式</span><span class="kv-val">${OFFLINE ? '离线版：数据在手机本地，不需要电脑和网络' : '本地服务（仅监听 127.0.0.1:52790），不联网'}</span></div>
-        <div class="kv"><span class="kv-key">数据格式</span><span class="kv-val">UTF-8 JSON，版本 ${d.version}</span></div>
-        ${OFFLINE ? '' : '<div class="kv"><span class="kv-key">自动退出</span><span class="kv-val">关闭窗口后 30 分钟无访问自动退出服务</span></div>'}
       </div>
       <div class="form-actions">
         <button class="btn ghost" data-act="replay-intro">重看开场动画</button>
       </div>
     </section>
   `;
-
-  /* 数据信息（异步） */
-  fetchInfo().then((info) => {
-    const sizeEl = view.querySelector('#data-size');
-    const pathEl = view.querySelector('#data-path');
-    if (info) {
-      if (sizeEl) sizeEl.textContent = fmtSize(info.dataSize);
-      if (pathEl) pathEl.textContent = info.dataFile || pathEl.textContent;
-    } else if (sizeEl) {
-      sizeEl.textContent = '—';
-    }
-  });
-
-  /* 打开文件夹（仅电脑版） */
-  const openDataBtn = view.querySelector('[data-act="open-data"]');
-  const openAppBtn = view.querySelector('[data-act="open-app"]');
-  if (openDataBtn) openDataBtn.addEventListener('click', () => openFolder('data'));
-  if (openAppBtn) openAppBtn.addEventListener('click', () => openFolder('app'));
 
   /* 重看开场动画 */
   const replayBtn = view.querySelector('[data-act="replay-intro"]');
@@ -3530,79 +3444,6 @@ function render(view) {
     });
   });
 
-  /* 导出 */
-  view.querySelector('[data-act="export"]').addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    try {
-      const path = await exportBackup();
-      const el = view.querySelector('#export-result');
-      if (el) el.innerHTML = `已导出：<span class="mono">${esc(path)}</span>`;
-      showToast('备份已导出');
-    } catch (err) {
-      showToast(err.message || '导出失败', 'error');
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  /* 导入 */
-  const fileInput = view.querySelector('#import-file');
-  view.querySelector('[data-act="import"]').addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files && fileInput.files[0];
-    fileInput.value = '';
-    if (!file) return;
-    try {
-      const text = await readFileAsText(file);
-      let obj;
-      try {
-        obj = JSON.parse(text);
-      } catch (e) {
-        showToast('这个文件不是合法的 JSON 备份', 'error');
-        return;
-      }
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-        showToast('备份文件内容格式不对', 'error');
-        return;
-      }
-      if (!confirm(`即将用「${file.name}」覆盖当前全部数据，确定继续？`)) return;
-      await importData(obj);
-      location.reload();
-    } catch (err) {
-      showToast(err.message || '导入失败', 'error');
-    }
-  });
-
-  /* 清空 */
-  view.querySelector('[data-act="clear"]').addEventListener('click', () => {
-    openFormModal({
-      title: '清空全部数据',
-      fields: [
-        {
-          name: 'confirmText',
-          label: '此操作不可撤销。请输入“清空”两个字确认',
-          placeholder: '清空',
-          required: true,
-        },
-      ],
-      submitText: '确认清空',
-      async onSubmit(values) {
-        if (values.confirmText !== '清空') {
-          showToast('请输入“清空”两个字', 'error');
-          return false;
-        }
-        try {
-          await importData(defaultData());
-          location.reload();
-        } catch (err) {
-          showToast(err.message || '清空失败', 'error');
-          return false;
-        }
-      },
-    });
-  });
-
   /* 偏好设置 */
   const saveSetting = () => {
     const calorie = Number(view.querySelector('#s-calorie').value);
@@ -3644,7 +3485,7 @@ const routes = {
   plan: { title: '今日计划', render: plan.render },
   fitness: { title: '健身计划', render: fitness.render },
   diet: { title: '饮食计划', render: diet.render },
-  settings: { title: '数据与设置', render: settings.render },
+  settings: { title: '设置', render: settings.render },
 };
 
 const view = document.getElementById('view');
