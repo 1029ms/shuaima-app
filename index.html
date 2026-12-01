@@ -1051,6 +1051,24 @@ input, select, textarea { background: var(--field-bg); color: var(--ink); border
   .topbar { justify-content: center; }
   .topbar h1 { text-align: center; }
 }
+/* ============================================================
+ * v1.9：设置页最下面一行（导出/导入备份）
+ * ============================================================ */
+.bottom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line-soft);
+  text-align: center;
+}
+.bottom-actions .muted { font-size: 12px; }
+@media (max-width: 760px) {
+  .bottom-actions { gap: 8px; padding: 10px 4px; }
+}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3297,8 +3315,8 @@ return { render };
 
 __modules['settings'] = (function () {
 'use strict';
-const { S, commit, OFFLINE } = __modules['store'];
-const { esc, showToast } = __modules['utils'];
+const { S, commit, OFFLINE, exportBackup, importData } = __modules['store'];
+const { esc, showToast, readFileAsText } = __modules['utils'];
 const { THEMES, PATTERNS, applyTheme, normalizeTheme, themeById, computeBg, computeNavBg } = __modules['theme'];
 
 
@@ -3379,6 +3397,13 @@ function render(view) {
         <button class="btn ghost" data-act="replay-intro">重看开场动画</button>
       </div>
     </section>
+
+    <div class="bottom-actions">
+      <button class="btn ghost small" type="button" data-act="export">导出备份</button>
+      <button class="btn ghost small" type="button" data-act="import">导入恢复</button>
+      <span class="muted" id="export-result"></span>
+    </div>
+    <input type="file" id="import-file" accept=".json,application/json" class="hidden">
   `;
 
   /* 重看开场动画 */
@@ -3443,6 +3468,53 @@ function render(view) {
       showToast('背景纹路已切换');
     });
   });
+
+  /* 最下面一行：导出备份 / 导入恢复 */
+  const exportBtn = view.querySelector('[data-act="export"]');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', async () => {
+      exportBtn.disabled = true;
+      try {
+        const path = await exportBackup();
+        const el = view.querySelector('#export-result');
+        if (el) el.innerHTML = '已导出：<span class="mono">' + esc(path) + '</span>';
+        showToast('备份已导出');
+      } catch (err) {
+        showToast(err.message || '导出失败', 'error');
+      } finally {
+        exportBtn.disabled = false;
+      }
+    });
+  }
+  const fileInput = view.querySelector('#import-file');
+  const importBtn = view.querySelector('[data-act="import"]');
+  if (importBtn && fileInput) {
+    importBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      try {
+        const text = await readFileAsText(file);
+        let obj;
+        try {
+          obj = JSON.parse(text);
+        } catch (e) {
+          showToast('这个文件不是合法的 JSON 备份', 'error');
+          return;
+        }
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+          showToast('备份文件内容格式不对', 'error');
+          return;
+        }
+        if (!confirm('即将用「' + file.name + '」覆盖当前全部数据，确定继续？')) return;
+        await importData(obj);
+        location.reload();
+      } catch (err) {
+        showToast(err.message || '导入失败', 'error');
+      }
+    });
+  }
 
   /* 偏好设置 */
   const saveSetting = () => {
