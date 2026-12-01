@@ -957,6 +957,86 @@ body {
   .mobile-nav-item.active .mn-icon { transform: translateY(-1px); }
 }
 
+/* ============================================================
+ * v1.6：模块色跟随背景、导航栏区分、首页居中、深浅调节
+ * ============================================================ */
+
+[data-pattern="dots"] { background-image: radial-gradient(var(--pattern-color) 1.1px, transparent 1.2px); }
+[data-pattern="grid"] {
+  background-image: linear-gradient(var(--pattern-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pattern-color) 1px, transparent 1px);
+}
+[data-pattern="diagonal"] { background-image: repeating-linear-gradient(45deg, var(--pattern-color) 0 2px, transparent 2px 14px); }
+[data-pattern="bloom"] {
+  background-image: radial-gradient(circle at 7px 7px, var(--pattern-color) 1.6px, transparent 2px),
+    radial-gradient(circle at 23px 23px, var(--pattern-color) 1.2px, transparent 1.8px);
+}
+
+body { background-color: var(--bg); color: var(--ink); }
+.card, .stat { background: var(--panel); border-color: var(--line); }
+.sidebar { background: var(--nav-bg); border-right-color: var(--nav-line); }
+.brand-name { color: var(--ink); }
+.nav-item { color: var(--ink-soft); }
+.nav-item:hover { background: var(--field-bg-hover); color: var(--ink); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); }
+input, select, textarea { background: var(--field-bg); color: var(--ink); border-color: var(--line); }
+.btn { background: var(--field-bg); border-color: var(--line); color: var(--ink); }
+.btn:hover { background: var(--field-bg-hover); }
+.btn.ghost { background: var(--field-bg); color: var(--ink); }
+.memo, .empty, .item-block, .workout, .theme-swatch, .pattern-pill {
+  background: var(--field-bg);
+  border-color: var(--line-soft);
+  color: var(--ink-soft);
+}
+.task:hover, .meal-item:hover, .table tbody tr:hover { background: var(--field-bg-hover); }
+.modal { background: var(--panel); color: var(--ink); }
+.table-wrap .table thead th { background: var(--panel); }
+.toast { background: var(--ink); color: var(--bg); }
+.mobile-nav { background: var(--nav-bg); border-color: var(--nav-line); }
+.mobile-nav-item { color: var(--ink-soft); }
+.mobile-nav-item.active { background: var(--accent-soft); color: var(--accent); }
+.sidebar-note { color: var(--muted); }
+.warn-box, .load-error { background: var(--field-bg); border-color: var(--nav-line); color: var(--ink-soft); }
+.save-state { color: var(--muted); }
+.chart-label { fill: var(--muted); }
+.chart-goal { fill: var(--warn); }
+
+/* 首页顶部文字居中 */
+.home-head { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.home-head > div { width: 100%; }
+.home-hint { text-align: center; }
+
+/* 主题深浅滑块 */
+.theme-shade { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.theme-shade input[type="range"] { flex: 1; accent-color: var(--accent); height: 22px; }
+.shade-label { font-size: 11.5px; color: var(--muted); width: 36px; text-align: center; flex: 0 0 auto; }
+.theme-preview { flex-direction: column; gap: 8px; padding: 12px; }
+.theme-preview .preview-bg {
+  width: 100%;
+  border-radius: 10px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.theme-preview .preview-nav {
+  width: 68%;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  border: 1px solid var(--line-soft);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .theme-shade { gap: 8px; }
+}
+
+
 
 
 
@@ -1001,7 +1081,7 @@ body {
       <span class="intro-step s1">📋 列计划</span>
       <span class="intro-step s2">💪 去锻炼</span>
       <span class="intro-step s3">🍱 好好吃</span>
-      <span class="intro-step s4">🎮 玩得爽</span>
+      <span class="intro-step s4">🌙 早点睡</span>
     </div>
     <div class="intro-bar"><i></i></div>
     <div class="intro-quote">自律不是逼自己，是让每天都有方向</div>
@@ -1020,7 +1100,6 @@ body {
       <a class="nav-item" data-route="plan" href="#/plan"><span class="nav-icon">📋</span><span class="nav-text">今日计划</span></a>
       <a class="nav-item" data-route="fitness" href="#/fitness"><span class="nav-icon">💪</span><span class="nav-text">健身计划</span></a>
       <a class="nav-item" data-route="diet" href="#/diet"><span class="nav-icon">🍱</span><span class="nav-text">饮食计划</span></a>
-      <a class="nav-item" data-route="play" href="#/play"><span class="nav-icon">🎮</span><span class="nav-text">游戏娱乐</span></a>
       <a class="nav-item" data-route="settings" href="#/settings"><span class="nav-icon">⚙️</span><span class="nav-text">数据与设置</span></a>
     </nav>
     <div class="sidebar-foot">
@@ -1047,7 +1126,6 @@ body {
     <a class="mobile-nav-item" data-route="plan" href="#/plan"><span class="mn-icon">📋</span><em>计划</em></a>
     <a class="mobile-nav-item" data-route="fitness" href="#/fitness"><span class="mn-icon">💪</span><em>健身</em></a>
     <a class="mobile-nav-item" data-route="diet" href="#/diet"><span class="mn-icon">🍱</span><em>饮食</em></a>
-    <a class="mobile-nav-item" data-route="play" href="#/play"><span class="mn-icon">🎮</span><em>娱乐</em></a>
     <a class="mobile-nav-item" data-route="settings" href="#/settings"><span class="mn-icon">⚙️</span><em>设置</em></a>
   </nav>
 </div>
@@ -1262,19 +1340,20 @@ return { $, $$, esc, uid, dateKey, todayKey, parseKey, addDays, WEEK_CN, weekday
 __modules['theme'] = (function () {
 'use strict';
 /* ============================================================
- * 主题：背景色 + 背景纹路
- * 颜色都选偏柔和、低饱和、长时间看不累眼的浅色。
+ * 主题：背景色（含黑色）+ 深浅调节 + 背景纹路
+ * 颜色都选偏柔和、低饱和，长时间看眼睛舒服。
  * ============================================================ */
 
 const THEMES = [
-  { id: 'field', name: '原野绿', bg: '#f4f6f3' },
-  { id: 'cream', name: '米白', bg: '#f7f4ee' },
-  { id: 'mist', name: '雾蓝', bg: '#eef2f7' },
-  { id: 'apricot', name: '浅杏', bg: '#f8f2e9' },
-  { id: 'lotus', name: '藕粉', bg: '#f7eff1' },
-  { id: 'sage', name: '灰绿', bg: '#eef3f0' },
-  { id: 'lilac', name: '淡紫', bg: '#f2eff6' },
-  { id: 'oat', name: '燕麦', bg: '#f5f1e8' },
+  { id: 'field', name: '原野绿', base: '#f4f6f3' },
+  { id: 'cream', name: '米白', base: '#f7f4ee' },
+  { id: 'mist', name: '雾蓝', base: '#eef2f7' },
+  { id: 'apricot', name: '浅杏', base: '#f8f2e9' },
+  { id: 'lotus', name: '藕粉', base: '#f7eff1' },
+  { id: 'sage', name: '灰绿', base: '#eef3f0' },
+  { id: 'lilac', name: '淡紫', base: '#f2eff6' },
+  { id: 'oat', name: '燕麦', base: '#f5f1e8' },
+  { id: 'black', name: '曜石黑', base: '#16191c', dark: true },
 ];
 
 const PATTERNS = [
@@ -1285,32 +1364,164 @@ const PATTERNS = [
   { id: 'bloom', name: '小碎花' },
 ];
 
-function defaultTheme() {
-  return { bg: THEMES[0].bg, name: THEMES[0].name, pattern: 'none' };
+function themeById(id) {
+  return THEMES.find((t) => t.id === id) || THEMES[0];
 }
 
+function defaultTheme() {
+  return { id: 'field', name: '原野绿', shade: 50, pattern: 'none' };
+}
+
+/* 兼容旧版主题数据：{bg, name, pattern} */
 function normalizeTheme(raw) {
   const t = defaultTheme();
   if (!raw || typeof raw !== 'object') return t;
-  if (typeof raw.bg === 'string') {
-    const hit = THEMES.find((x) => x.bg.toLowerCase() === String(raw.bg).toLowerCase());
+  if (typeof raw.id === 'string' && themeById(raw.id).id === raw.id) {
+    t.id = raw.id;
+    t.name = themeById(raw.id).name;
+  } else if (typeof raw.bg === 'string') {
+    const hit = THEMES.find((x) => x.base.toLowerCase() === String(raw.bg).toLowerCase());
     if (hit) {
-      t.bg = hit.bg;
+      t.id = hit.id;
       t.name = hit.name;
     }
   }
+  const shade = Number(raw.shade);
+  t.shade = isFinite(shade) ? Math.max(0, Math.min(100, Math.round(shade))) : 50;
   if (PATTERNS.some((p) => p.id === raw.pattern)) t.pattern = raw.pattern;
   return t;
 }
 
-function applyTheme(raw) {
-  const t = normalizeTheme(raw);
-  const root = document.documentElement;
-  root.style.setProperty('--bg', t.bg);
-  if (document.body) document.body.dataset.pattern = t.pattern;
+/* ---------- 颜色工具 ---------- */
+function hexToRgb(hex) {
+  const h = String(hex).replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const n = parseInt(full, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function rgbToHex(r, g, b) {
+  const c = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  return '#' + c(r) + c(g) + c(b);
+}
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+  }
+  return { h: h * 360, s: s * 100, l: l * 100 };
+}
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360;
+  s = Math.max(0, Math.min(100, s)) / 100;
+  l = Math.max(0, Math.min(100, l)) / 100;
+  if (s === 0) {
+    const v = l * 255;
+    return { r: v, g: v, b: v };
+  }
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return {
+    r: hue2rgb(p, q, h + 1 / 3) * 255,
+    g: hue2rgb(p, q, h) * 255,
+    b: hue2rgb(p, q, h - 1 / 3) * 255,
+  };
+}
+function shiftLightness(hex, delta) {
+  const { r, g, b } = hexToRgb(hex);
+  const hsl = rgbToHsl(r, g, b);
+  const out = hslToRgb(hsl.h, hsl.s, hsl.l + delta);
+  return rgbToHex(out.r, out.g, out.b);
+}
+function isDarkColor(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return lum < 0.4;
 }
 
-return { THEMES, PATTERNS, defaultTheme, normalizeTheme, applyTheme };
+/* 按深浅设置计算最终背景色 */
+function computeBg(theme) {
+  const t = normalizeTheme(theme);
+  const base = themeById(t.id);
+  const span = base.dark ? 7 : 11;
+  const delta = ((t.shade - 50) / 50) * span;
+  return shiftLightness(base.base, delta);
+}
+
+/* 导航栏颜色：与背景明显区分 */
+function computeNavBg(bg) {
+  return isDarkColor(bg) ? shiftLightness(bg, 11) : shiftLightness(bg, -8);
+}
+function computeNavLine(bg) {
+  return isDarkColor(bg) ? shiftLightness(bg, 18) : shiftLightness(bg, -14);
+}
+/* 模块（卡片）颜色：和背景同色系，只比背景略亮一点，保持统一 */
+function computePanel(bg) {
+  return shiftLightness(bg, isDarkColor(bg) ? 5 : 5);
+}
+/* 输入框/按钮颜色：模块色再亮一点 */
+function computeFieldBg(bg) {
+  return shiftLightness(bg, isDarkColor(bg) ? 9 : 9);
+}
+function computeFieldBgHover(bg) {
+  return shiftLightness(bg, isDarkColor(bg) ? 12 : 12);
+}
+
+function applyTheme(raw) {
+  const t = normalizeTheme(raw);
+  const bg = computeBg(t);
+  const dark = isDarkColor(bg);
+  const root = document.documentElement;
+  root.style.setProperty('--bg', bg);
+  root.style.setProperty('--nav-bg', computeNavBg(bg));
+  root.style.setProperty('--nav-line', computeNavLine(bg));
+  root.style.setProperty('--panel', computePanel(bg));
+  root.style.setProperty('--field-bg', computeFieldBg(bg));
+  root.style.setProperty('--field-bg-hover', computeFieldBgHover(bg));
+  root.style.setProperty('--pattern-color', dark ? 'rgba(255,255,255,0.05)' : 'rgba(28,42,34,0.055)');
+  if (dark) {
+    root.style.setProperty('--ink', '#e9eeea');
+    root.style.setProperty('--ink-soft', '#c9d2cc');
+    root.style.setProperty('--muted', '#96a19b');
+    root.style.setProperty('--line', '#2c3330');
+    root.style.setProperty('--line-soft', '#262c29');
+    root.style.setProperty('--accent', '#57b79f');
+    root.style.setProperty('--accent-soft', '#22362f');
+    root.style.setProperty('--shadow', '0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35)');
+  } else {
+    root.style.setProperty('--ink', '#20262b');
+    root.style.setProperty('--ink-soft', '#3d4650');
+    root.style.setProperty('--muted', '#7d8894');
+    root.style.setProperty('--line', '#e6eae4');
+    root.style.setProperty('--line-soft', '#eff2ee');
+    root.style.setProperty('--accent', '#2f7d6f');
+    root.style.setProperty('--accent-soft', '#e7f3ef');
+    root.style.setProperty('--shadow', '0 1px 2px rgba(23,32,28,.04), 0 8px 24px rgba(23,32,28,.05)');
+  }
+  if (document.body) {
+    document.body.dataset.pattern = t.pattern;
+    document.body.dataset.dark = dark ? '1' : '0';
+  }
+}
+
+return { THEMES, PATTERNS, themeById, defaultTheme, normalizeTheme, isDarkColor, computeBg, computeNavBg, computeNavLine, computePanel, computeFieldBg, computeFieldBgHover, applyTheme };
 })();
 
 __modules['foods-data'] = (function () {
@@ -1488,15 +1699,15 @@ __modules['charts'] = (function () {
 const { esc } = __modules['utils'];
 
 
-const AXIS = '#eef1f4';
+const AXIS = 'var(--line)';
 const TEXT = '#8b96a5';
 
 /* 环形进度 */
 function ring(percent, {
   size = 132,
   stroke = 12,
-  color = '#2f7d6f',
-  track = '#eef1f4',
+  color = 'var(--accent)',
+  track = 'var(--line-soft)',
   main = '',
   sub = '',
 } = {}) {
@@ -1517,7 +1728,7 @@ function ring(percent, {
 /* 柱状图 */
 function bars(items, {
   height = 180,
-  color = '#3d9c86',
+  color = 'var(--accent)',
   goal = null,
   unit = '',
   maxLabels = 8,
@@ -1573,7 +1784,7 @@ function bars(items, {
 /* 折线图 */
 function line(items, {
   height = 180,
-  color = '#3d9c86',
+  color = 'var(--accent)',
   goal = null,
   unit = '',
   maxLabels = 7,
@@ -1613,7 +1824,7 @@ function line(items, {
   const every = Math.max(1, Math.ceil(n / maxLabels));
   items.forEach((it, i) => {
     if (n <= 31 || i % every === 0) {
-      out += `<circle cx="${px(i).toFixed(1)}" cy="${py(it.value).toFixed(1)}" r="${n > 20 ? 2 : 3.2}" fill="#fff" stroke="${color}" stroke-width="2">
+      out += `<circle cx="${px(i).toFixed(1)}" cy="${py(it.value).toFixed(1)}" r="${n > 20 ? 2 : 3.2}" fill="var(--panel)" stroke="${color}" stroke-width="2">
         <title>${esc(it.label)}：${Number(it.value) || 0}${esc(unit)}</title></circle>`;
     }
     if (i % every === 0 || n <= 10) {
@@ -1625,7 +1836,7 @@ function line(items, {
 }
 
 /* 类型占比（横向条） */
-function typeBars(items, { color = '#3d9c86', unit = '分钟' } = {}) {
+function typeBars(items, { color = 'var(--accent)', unit = '分钟' } = {}) {
   if (!items || !items.length) return '<div class="empty">暂无数据</div>';
   const total = items.reduce((a, b) => a + (Number(b.value) || 0), 0) || 1;
   const palette = ['#2f7d6f', '#4a8fbf', '#c9862b', '#8a6fb0', '#c0504d', '#5c8a4a'];
@@ -2002,23 +2213,13 @@ return { OFFLINE, S, defaultData, mergeCommonFoods, ensureFoodsSeeded, onStatus,
 __modules['home'] = (function () {
 'use strict';
 const { S, commit } = __modules['store'];
-const { esc, uid, todayKey, fmtDateCn, weekdayCn, weekKeys, sum, formatMinutes, showToast, addDays } = __modules['utils'];
+const { esc, uid, todayKey, fmtDateCn, weekdayCn, weekKeys, sum, formatMinutes, showToast } = __modules['utils'];
 const { ring } = __modules['charts'];
 
 
 
 
-let ticker = null;
-
-function runningPlayMinutes() {
-  const t = S.data.playTimer;
-  if (!t || !t.startedAt) return 0;
-  return (t.accumulatedMs + (Date.now() - new Date(t.startedAt).getTime())) / 60000;
-}
-
 function render(view) {
-  clearInterval(ticker);
-
   const d = S.data;
   const today = todayKey();
   const plans = (d.plans[today] || []).slice().sort((a, b) => Number(a.done) - Number(b.done));
@@ -2038,12 +2239,6 @@ function render(view) {
   const todayCal = Math.round(sum(d.meals.filter((m) => m.date === today), (m) => m.cal));
   const calPct = goal > 0 ? Math.min(100, Math.round((todayCal / goal) * 100)) : 0;
   const calLeft = goal - todayCal;
-
-  const limit = Number(d.settings.playLimitMin) || 0;
-  const playDone = sum(d.playSessions.filter((s) => s.date === today), (s) => s.minutes);
-  const playToday = Math.round(playDone + runningPlayMinutes());
-  const weekPlay = Math.round(sum(d.playSessions.filter((s) => week.includes(s.date)), (s) => s.minutes)) + Math.round(runningPlayMinutes());
-  const overLimit = limit > 0 && playToday > limit;
 
   view.innerHTML = `
     <div class="home-head">
@@ -2112,7 +2307,7 @@ function render(view) {
       </section>
     </div>
 
-    <div class="grid-3">
+    <div class="grid-2">
       <a class="card summary-card" href="#/fitness">
         <div class="summary-head"><span class="summary-icon">💪</span><span class="summary-name">健身</span></div>
         <div class="stat-big">${workoutsToday.length ? '今天已练' : '今天还没练'}</div>
@@ -2123,21 +2318,19 @@ function render(view) {
       <a class="card summary-card" href="#/diet">
         <div class="summary-head"><span class="summary-icon">🍱</span><span class="summary-name">饮食</span></div>
         <div class="summary-body">
-          ${ring(calPct, { size: 96, stroke: 9, color: todayCal > goal && goal > 0 ? '#c9862b' : '#2f7d6f', main: String(todayCal), sub: goal ? `/ ${goal} 千卡` : '千卡' })}
+          ${ring(calPct, {
+            size: 96,
+            stroke: 9,
+            color: todayCal > goal && goal > 0 ? '#c9862b' : 'var(--accent)',
+            main: String(todayCal),
+            sub: goal ? `/ ${goal} 千卡` : '千卡',
+          })}
           <div class="summary-words">
             <div class="stat-big small">${goal > 0 ? (calLeft >= 0 ? `还剩 ${calLeft}` : `超出 ${-calLeft}`) : '未设目标'}</div>
             <div class="muted">${goal > 0 ? '千卡额度' : '去设置里填目标热量'}</div>
           </div>
         </div>
         <div class="summary-foot">记录今天吃了什么 →</div>
-      </a>
-
-      <a class="card summary-card" href="#/play">
-        <div class="summary-head"><span class="summary-icon">🎮</span><span class="summary-name">游戏娱乐</span></div>
-        <div class="stat-big">${esc(formatMinutes(playToday))}</div>
-        <div class="summary-line">今日${limit > 0 ? ` / 上限 ${esc(formatMinutes(limit))}` : ''} · 本周 ${esc(formatMinutes(weekPlay))}</div>
-        ${overLimit ? '<div class="warn-text">已超过今天设定的上限</div>' : ''}
-        <div class="summary-foot">开始计时或补记 →</div>
       </a>
     </div>
   `;
@@ -2200,16 +2393,6 @@ function render(view) {
       }
     });
   });
-
-  /* 计时中，首页数字自动更新 */
-  if (d.playTimer && d.playTimer.startedAt) {
-    ticker = setInterval(() => {
-      const el = view.querySelector('.summary-card[href="#/play"] .stat-big');
-      if (!el) return;
-      const mins = Math.round(playDone + runningPlayMinutes());
-      el.textContent = formatMinutes(mins);
-    }, 15000);
-  }
 }
 
 return { render };
@@ -3078,347 +3261,14 @@ function render(view) {
 return { render };
 })();
 
-__modules['play'] = (function () {
-'use strict';
-const { S, commit } = __modules['store'];
-const { esc, uid, $$, todayKey, dateKey, addDays, weekKeys, rangeKeys, sum, round, formatMinutes, fmtShort, showToast, openFormModal } = __modules['utils'];
-const { bars, typeBars } = __modules['charts'];
-
-
-
-
-let chartRange = 7;
-let ticker = null;
-
-function elapsedMs(t) {
-  if (!t) return 0;
-  const base = Number(t.accumulatedMs) || 0;
-  if (!t.startedAt) return base;
-  return base + Math.max(0, Date.now() - new Date(t.startedAt).getTime());
-}
-
-function pad2(n) {
-  return String(n).padStart(2, '0');
-}
-
-function fmtClock(ms) {
-  const total = Math.floor(Math.max(0, ms) / 1000);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`;
-}
-
-function fmtHM(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
-
-function startTimer(type) {
-  const t = S.data.playTimer;
-  const now = new Date().toISOString();
-  if (!t) {
-    S.data.playTimer = { type, accumulatedMs: 0, startedAt: now, firstStartedAt: now };
-  } else if (!t.startedAt) {
-    t.startedAt = now;
-    t.type = type || t.type;
-  }
-  commit();
-}
-
-function pauseTimer() {
-  const t = S.data.playTimer;
-  if (!t || !t.startedAt) return;
-  t.accumulatedMs = elapsedMs(t);
-  t.startedAt = null;
-  commit();
-}
-
-function finishTimer() {
-  const t = S.data.playTimer;
-  if (!t) return;
-  const total = elapsedMs(t);
-  const minutes = Math.max(1, Math.round(total / 60000));
-  const type = t.type || '游戏';
-  const now = new Date().toISOString();
-  S.data.playSessions.push({
-    id: uid(),
-    date: dateKey(new Date()),
-    type,
-    minutes,
-    start: t.firstStartedAt || now,
-    end: now,
-    note: '',
-  });
-  S.data.playTimer = null;
-  commit();
-  showToast(`已记录 ${type} ${formatMinutes(minutes)}`);
-}
-
-function render(view) {
-  clearInterval(ticker);
-  const d = S.data;
-  const today = todayKey();
-  const timer = d.playTimer;
-  const running = !!(timer && timer.startedAt);
-  const paused = !!(timer && !timer.startedAt);
-  const limit = Number(d.settings.playLimitMin) || 0;
-
-  const todaySessions = d.playSessions.filter((s) => s.date === today).slice().sort((a, b) => String(b.start || '').localeCompare(String(a.start || '')));
-  const todayMin = round(sum(todaySessions, (s) => s.minutes), 0);
-  const week = weekKeys(today, d.settings.weekStart);
-  const weekMin = round(sum(d.playSessions.filter((s) => week.includes(s.date)), (s) => s.minutes), 0);
-  const monthMin = round(sum(d.playSessions.filter((s) => String(s.date).slice(0, 7) === today.slice(0, 7)), (s) => s.minutes), 0);
-  const overLimit = limit > 0 && todayMin > limit;
-
-  const rangeDates = rangeKeys(today, chartRange);
-  const rangeItems = rangeDates.map((k) => ({ label: fmtShort(k), value: round(sum(d.playSessions.filter((s) => s.date === k), (s) => s.minutes), 0) }));
-  const rangeSessions = d.playSessions.filter((s) => rangeDates.includes(s.date));
-  const byType = {};
-  rangeSessions.forEach((s) => {
-    const t = s.type || '其他';
-    byType[t] = (byType[t] || 0) + (Number(s.minutes) || 0);
-  });
-  const typeItems = Object.entries(byType)
-    .map(([label, value]) => ({ label, value: round(value, 0) }))
-    .sort((a, b) => b.value - a.value);
-
-  const typeOptions = d.playTypes.map((t) => `<option value="${esc(t)}" ${timer && timer.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
-
-  view.innerHTML = `
-    <div class="stat-grid">
-      <div class="stat"><div class="stat-label">今日娱乐</div><div class="stat-big">${esc(formatMinutes(todayMin))}</div><div class="stat-sub">${limit > 0 ? `上限 ${esc(formatMinutes(limit))}` : '未设上限'}</div></div>
-      <div class="stat"><div class="stat-label">本周</div><div class="stat-big">${esc(formatMinutes(weekMin))}</div><div class="stat-sub">共 ${round(sum(d.playSessions.filter((s) => week.includes(s.date)), (s) => s.minutes), 0)} 分钟</div></div>
-      <div class="stat"><div class="stat-label">本月</div><div class="stat-big">${esc(formatMinutes(monthMin))}</div><div class="stat-sub">${today.slice(0, 7)}</div></div>
-      <div class="stat"><div class="stat-label">今日状态</div><div class="stat-big small">${overLimit ? '<span class="warn-text">已超上限</span>' : running ? '计时中' : paused ? '已暂停' : '未开始'}</div><div class="stat-sub">${limit > 0 ? (overLimit ? `超出 ${todayMin - limit} 分钟` : `还剩 ${limit - todayMin} 分钟`) : '去设置里设上限'}</div></div>
-    </div>
-
-    <section class="card timer-card">
-      <div class="card-head">
-        <h2>计时</h2>
-        <span class="muted">开始后会自动累计时长，计时状态刷新不丢</span>
-      </div>
-      <div class="timer-body">
-        <div class="timer-display" id="timer-display">${fmtClock(timer ? elapsedMs(timer) : 0)}</div>
-        <div class="timer-meta">
-          <select id="timer-type" ${running ? '' : ''}>${typeOptions}</select>
-          <button class="btn ghost small" id="add-type" type="button">＋ 新类型</button>
-          ${running ? '<span class="badge green">进行中</span>' : paused ? '<span class="badge">已暂停</span>' : '<span class="muted">还没开始</span>'}
-        </div>
-      </div>
-      <div class="timer-actions">
-        ${!timer ? '<button class="btn primary" data-act="start">开始计时</button>' : ''}
-        ${running ? '<button class="btn ghost" data-act="pause">暂停</button>' : ''}
-        ${paused ? '<button class="btn primary" data-act="resume">继续</button>' : ''}
-        ${timer ? '<button class="btn primary" data-act="finish">结束并保存</button><button class="btn ghost danger-text" data-act="discard">放弃</button>' : ''}
-      </div>
-    </section>
-
-    <div class="grid-2">
-      <section class="card">
-        <div class="card-head"><h2>手动补记</h2><span class="muted">忘了计时的时候用</span></div>
-        <form id="manual-form" class="form-col">
-          <div class="form-row">
-            <div class="field"><label>日期</label><input type="date" id="m-date" value="${esc(today)}"></div>
-            <div class="field"><label>类型</label><select id="m-type">${d.playTypes.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div>
-            <div class="field"><label>时长（分钟）</label><input type="number" id="m-minutes" min="1" step="1" placeholder="60"></div>
-          </div>
-          <div class="field"><label>备注（可选）</label><input type="text" id="m-note" placeholder="玩了什么" autocomplete="off"></div>
-          <div class="form-actions"><button class="btn primary" type="submit">补记一条</button></div>
-        </form>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><h2>今日记录</h2><span class="muted">${todaySessions.length} 条</span></div>
-        ${
-          todaySessions.length
-            ? `<ul class="session-list">${todaySessions
-                .map(
-                  (s) => `
-              <li class="session" data-id="${esc(s.id)}">
-                <span class="badge">${esc(s.type)}</span>
-                <span class="session-min">${esc(formatMinutes(s.minutes))}</span>
-                <span class="muted">${fmtHM(s.start)}${s.end ? ' - ' + fmtHM(s.end) : ''}${s.note ? ' · ' + esc(s.note) : ''}</span>
-                <button class="icon-btn danger" data-act="del" title="删除">删除</button>
-              </li>`
-                )
-                .join('')}</ul>`
-            : '<div class="empty">今天还没有娱乐记录</div>'
-        }
-        ${overLimit ? '<div class="warn-box">今天已经超过设定的娱乐上限了，注意休息。</div>' : ''}
-      </section>
-    </div>
-
-    <section class="card">
-      <div class="card-head"><h2>近 ${chartRange} 天娱乐时长</h2>
-        <span class="pill-toggle">
-          <button data-range="7" class="${chartRange === 7 ? 'active' : ''}">7 天</button>
-          <button data-range="30" class="${chartRange === 30 ? 'active' : ''}">30 天</button>
-        </span>
-      </div>
-      ${bars(rangeItems, { height: 160, color: '#4a8fbf', unit: ' 分钟', maxLabels: chartRange === 30 ? 8 : 7, compact: window.innerWidth < 700 })}
-      <div class="grid-2">
-        <div>
-          <div class="section-title">近 ${chartRange} 天类型占比</div>
-          ${typeBars(typeItems, { unit: '分钟' })}
-        </div>
-        <div class="type-manage">
-          <div class="section-title">类型管理</div>
-          <div class="type-chips">
-            ${d.playTypes
-              .map(
-                (t) => `<span class="type-chip">${esc(t)}<button class="icon-btn danger" data-del-type="${esc(t)}" title="删除该类型">×</button></span>`
-              )
-              .join('')}
-          </div>
-          <div class="muted">只能删除没被记录用过的类型</div>
-        </div>
-      </div>
-    </section>
-  `;
-
-  /* 计时显示 */
-  if (running) {
-    ticker = setInterval(() => {
-      const el = view.querySelector('#timer-display');
-      if (el) el.textContent = fmtClock(elapsedMs(S.data.playTimer));
-    }, 1000);
-  }
-
-  /* 开始 / 暂停 / 继续 / 结束 / 放弃 */
-  const typeSelect = view.querySelector('#timer-type');
-  view.querySelectorAll('.timer-actions [data-act]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const act = btn.dataset.act;
-      if (act === 'start') {
-        startTimer(typeSelect.value);
-        render(view);
-      } else if (act === 'pause') {
-        pauseTimer();
-        render(view);
-      } else if (act === 'resume') {
-        startTimer(typeSelect.value);
-        render(view);
-      } else if (act === 'finish') {
-        finishTimer();
-        render(view);
-      } else if (act === 'discard') {
-        if (!confirm('放弃这次计时？不会记入统计。')) return;
-        S.data.playTimer = null;
-        commit();
-        render(view);
-      }
-    });
-  });
-  if (typeSelect && !running && !paused) {
-    typeSelect.addEventListener('change', () => {
-      if (S.data.playTimer) {
-        S.data.playTimer.type = typeSelect.value;
-        commit();
-      }
-    });
-  }
-
-  /* 加类型 */
-  view.querySelector('#add-type').addEventListener('click', () => {
-    openFormModal({
-      title: '新增娱乐类型',
-      fields: [{ name: 'name', label: '类型名称', placeholder: '如：看剧 / 游戏 / 刷视频', required: true }],
-      onSubmit(values) {
-        const name = values.name;
-        if (!name) { showToast('名称不能为空', 'error'); return false; }
-        if (S.data.playTypes.includes(name)) { showToast('已经有这个类型了', 'error'); return false; }
-        S.data.playTypes.push(name);
-        commit();
-        render(view);
-        showToast('已添加类型');
-      },
-    });
-  });
-
-  /* 删除类型 */
-  view.querySelectorAll('[data-del-type]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const t = btn.dataset.delType;
-      const used = S.data.playSessions.some((s) => s.type === t);
-      if (used || (S.data.playTimer && S.data.playTimer.type === t)) {
-        showToast('这个类型已经被用过，不能删除', 'error');
-        return;
-      }
-      if (!confirm(`删除类型「${t}」？`)) return;
-      S.data.playTypes = S.data.playTypes.filter((x) => x !== t);
-      commit();
-      render(view);
-    });
-  });
-
-  /* 手动补记 */
-  view.querySelector('#manual-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const date = view.querySelector('#m-date').value;
-    const minutes = Number(view.querySelector('#m-minutes').value);
-    if (!date) { showToast('请选择日期', 'error'); return; }
-    if (!minutes || minutes <= 0) { showToast('时长要大于 0 分钟', 'error'); return; }
-    S.data.playSessions.push({
-      id: uid(),
-      date,
-      type: view.querySelector('#m-type').value,
-      minutes: round(minutes, 0),
-      start: '',
-      end: '',
-      note: view.querySelector('#m-note').value.trim(),
-    });
-    commit();
-    render(view);
-    showToast('已补记');
-  });
-
-  /* 删除记录 */
-  view.querySelectorAll('.session [data-act="del"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.closest('.session').dataset.id;
-      S.data.playSessions = S.data.playSessions.filter((s) => s.id !== id);
-      commit();
-      render(view);
-      showToast('已删除');
-    });
-  });
-
-  /* 图表范围 */
-  $$('[data-range]', view).forEach((btn) => {
-    btn.addEventListener('click', () => {
-      chartRange = Number(btn.dataset.range) === 30 ? 30 : 7;
-      render(view);
-    });
-  });
-}
-
-return { render };
-})();
-
 __modules['settings'] = (function () {
 'use strict';
 const { S, commit, defaultData, exportBackup, openFolder, fetchInfo, importData, OFFLINE } = __modules['store'];
-const { esc, sum, todayKey, showToast, openFormModal, readFileAsText } = __modules['utils'];
-const { THEMES, PATTERNS, applyTheme, normalizeTheme } = __modules['theme'];
+const { esc, sum, todayKey, weekKeys, formatMinutes, showToast, openFormModal, readFileAsText } = __modules['utils'];
+const { THEMES, PATTERNS, applyTheme, normalizeTheme, themeById, computeBg, computeNavBg } = __modules['theme'];
 
 
 
-
-function counts() {
-  const d = S.data;
-  const planTasks = Object.keys(d.plans).reduce((a, k) => a + d.plans[k].length, 0);
-  return [
-    { label: '今日计划任务', value: planTasks },
-    { label: '健身训练记录', value: d.workouts.length },
-    { label: '饮食记录', value: d.meals.length },
-    { label: '游戏娱乐记录', value: d.playSessions.length },
-    { label: '快速备忘', value: d.memos.length },
-    { label: '常用食物', value: d.foods.length },
-    { label: '常用动作', value: d.exercises.length },
-  ];
-}
 
 function fmtTime(iso) {
   if (!iso) return '—';
@@ -3437,11 +3287,21 @@ function fmtSize(bytes) {
 
 function render(view) {
   const d = S.data;
-  const cs = counts();
   const goal = Number(d.settings.calorieGoal) || 0;
-  const limit = Number(d.settings.playLimitMin) || 0;
   const theme = normalizeTheme(d.settings.theme);
   const patternName = (PATTERNS.find((p) => p.id === theme.pattern) || PATTERNS[0]).name;
+  const bgColor = computeBg(theme);
+  const navColor = computeNavBg(bgColor);
+
+  /* 今日总览 */
+  const today = todayKey();
+  const todayPlans = d.plans[today] || [];
+  const todayDone = todayPlans.filter((t) => t.done).length;
+  const todayCal = Math.round(sum(d.meals.filter((m) => m.date === today), (m) => m.cal));
+  const todayWorkouts = d.workouts.filter((w) => w.date === today);
+  const todayWorkoutMin = sum(todayWorkouts, (w) => w.durationMin);
+  const week = weekKeys(today, d.settings.weekStart);
+  const weekWorkouts = d.workouts.filter((w) => week.includes(w.date));
 
   view.innerHTML = `
     <div class="grid-2">
@@ -3485,15 +3345,38 @@ function render(view) {
     </div>
 
     <section class="card">
+      <div class="card-head"><h2>今日总览</h2><span class="muted">今天</span></div>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">今日计划</div>
+          <div class="stat-big">${todayDone}/${todayPlans.length}</div>
+          <div class="stat-sub">${todayPlans.length ? (todayDone === todayPlans.length ? '今天全部完成' : `还有 ${todayPlans.length - todayDone} 件没做`) : '还没列计划'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">今日摄入热量</div>
+          <div class="stat-big">${todayCal}<span class="unit"> 千卡</span></div>
+          <div class="stat-sub">${goal > 0 ? (todayCal <= goal ? `还剩 ${goal - todayCal} 千卡额度` : `超出 ${todayCal - goal} 千卡`) : '未设置目标'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">今日训练</div>
+          <div class="stat-big">${todayWorkouts.length}<span class="unit"> 次</span></div>
+          <div class="stat-sub">${todayWorkouts.length ? esc(formatMinutes(todayWorkoutMin)) : '今天还没练'}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">本周训练</div>
+          <div class="stat-big">${weekWorkouts.length}<span class="unit"> 次</span></div>
+          <div class="stat-sub">${esc(formatMinutes(sum(weekWorkouts, (w) => w.durationMin)))}</div>
+        </div>
+      </div>
+      <a class="card-link" href="#/home">回到首页看完整总览 →</a>
+    </section>
+
+    <section class="card">
       <div class="card-head"><h2>偏好设置</h2><span class="muted">改完立即生效并保存</span></div>
       <div class="form-row">
         <div class="field">
           <label>每日目标热量（千卡）</label>
           <input type="number" id="s-calorie" min="0" step="50" value="${goal}">
-        </div>
-        <div class="field">
-          <label>每日娱乐上限（分钟）</label>
-          <input type="number" id="s-limit" min="0" step="10" value="${limit}">
         </div>
         <div class="field">
           <label>一周从哪天开始</label>
@@ -3506,15 +3389,23 @@ function render(view) {
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>背景风格</h2><span class="muted">挑个让眼睛舒服的背景色，配一点简单纹路</span></div>
+      <div class="card-head"><h2>背景风格</h2><span class="muted">模块颜色会和背景保持同一色系，导航栏自动拉开色差</span></div>
       <div class="theme-section">
         <div class="theme-label">背景色</div>
         <div class="theme-swatches">
           ${THEMES.map(
-            (t) => `<button type="button" class="theme-swatch ${t.bg.toLowerCase() === theme.bg.toLowerCase() ? 'active' : ''}" data-bg="${t.bg}">
-              <span class="swatch-dot" style="background:${t.bg}"></span><span>${t.name}</span>
+            (t) => `<button type="button" class="theme-swatch ${t.id === theme.id ? 'active' : ''}" data-theme-id="${t.id}">
+              <span class="swatch-dot" style="background:${t.base}"></span><span>${t.name}</span>
             </button>`
           ).join('')}
+        </div>
+      </div>
+      <div class="theme-section">
+        <div class="theme-label">颜色深浅</div>
+        <div class="theme-shade">
+          <span class="shade-label">更深</span>
+          <input type="range" id="theme-shade" min="0" max="100" step="1" value="${theme.shade}">
+          <span class="shade-label">更浅</span>
         </div>
       </div>
       <div class="theme-section">
@@ -3525,23 +3416,22 @@ function render(view) {
           ).join('')}
         </div>
       </div>
-      <div class="theme-preview" data-pattern="${theme.pattern}" style="background-color:${theme.bg}">
-        <span>预览：${esc(theme.name)} · ${esc(patternName)}（只影响外观，不影响数据）</span>
+      <div class="theme-preview">
+        <div class="preview-bg" id="preview-bg" data-pattern="${theme.pattern}" style="background-color:${bgColor}">
+          <span>模块色（与背景同色系）</span>
+        </div>
+        <div class="preview-nav" id="preview-nav" style="background-color:${navColor}">
+          <span>导航栏（与背景有色差）</span>
+        </div>
       </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head"><h2>数据概况</h2><span class="muted">记录总数</span></div>
-      <div class="stat-grid">
-        ${cs.map((c) => `<div class="stat"><div class="stat-label">${esc(c.label)}</div><div class="stat-big">${c.value}</div></div>`).join('')}
-      </div>
+      <div class="muted food-tip">只影响外观，不影响数据。${esc(theme.name)} · ${esc(patternName)}</div>
     </section>
 
     <section class="card">
       <div class="card-head"><h2>关于</h2></div>
       <div class="kv-list">
-        <div class="kv"><span class="kv-key">版本</span><span class="kv-val">帅马的APP · 第二版（手机版）</span></div>
-        <div class="kv"><span class="kv-key">运行方式</span><span class="kv-val">${OFFLINE ? '离线单文件版：数据在手机浏览器，不需要电脑和网络' : '本地服务（仅监听 127.0.0.1:52790），不联网'}</span></div>
+        <div class="kv"><span class="kv-key">版本</span><span class="kv-val">帅马的APP · 第四版</span></div>
+        <div class="kv"><span class="kv-key">运行方式</span><span class="kv-val">${OFFLINE ? '离线版：数据在手机本地，不需要电脑和网络' : '本地服务（仅监听 127.0.0.1:52790），不联网'}</span></div>
         <div class="kv"><span class="kv-key">数据格式</span><span class="kv-val">UTF-8 JSON，版本 ${d.version}</span></div>
         ${OFFLINE ? '' : '<div class="kv"><span class="kv-key">自动退出</span><span class="kv-val">关闭窗口后 30 分钟无访问自动退出服务</span></div>'}
       </div>
@@ -3577,19 +3467,49 @@ function render(view) {
     });
   }
 
-  /* 背景色 / 纹路 */
-  view.querySelectorAll('.theme-swatch[data-bg]').forEach((btn) => {
+  /* 背景色 */
+  view.querySelectorAll('.theme-swatch[data-theme-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const hit = THEMES.find((t) => t.bg.toLowerCase() === String(btn.dataset.bg).toLowerCase());
-      if (!hit) return;
+      const hit = themeById(btn.dataset.themeId);
       const cur = normalizeTheme(S.data.settings.theme);
-      S.data.settings.theme = { bg: hit.bg, name: hit.name, pattern: cur.pattern };
+      S.data.settings.theme = { id: hit.id, name: hit.name, shade: cur.shade, pattern: cur.pattern };
       applyTheme(S.data.settings.theme);
       commit();
       render(view);
       showToast('背景色已切换');
     });
   });
+
+  /* 深浅调节（拖动实时预览，松手保存） */
+  const shadeInput = view.querySelector('#theme-shade');
+  if (shadeInput) {
+    const updatePreview = () => {
+      const cur = normalizeTheme(S.data.settings.theme);
+      const bg = computeBg(cur);
+      const nav = computeNavBg(bg);
+      const bgEl = view.querySelector('#preview-bg');
+      const navEl = view.querySelector('#preview-nav');
+      if (bgEl) bgEl.style.backgroundColor = bg;
+      if (navEl) navEl.style.backgroundColor = nav;
+    };
+    shadeInput.addEventListener('input', () => {
+      const cur = normalizeTheme(S.data.settings.theme);
+      cur.shade = Number(shadeInput.value);
+      S.data.settings.theme = cur;
+      applyTheme(cur);
+      updatePreview();
+    });
+    shadeInput.addEventListener('change', () => {
+      const cur = normalizeTheme(S.data.settings.theme);
+      cur.shade = Number(shadeInput.value);
+      S.data.settings.theme = cur;
+      applyTheme(cur);
+      updatePreview();
+      commit();
+    });
+  }
+
+  /* 背景纹路 */
   view.querySelectorAll('.pattern-pill[data-pattern-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const cur = normalizeTheme(S.data.settings.theme);
@@ -3678,15 +3598,13 @@ function render(view) {
   /* 偏好设置 */
   const saveSetting = () => {
     const calorie = Number(view.querySelector('#s-calorie').value);
-    const limitMin = Number(view.querySelector('#s-limit').value);
     const weekStart = Number(view.querySelector('#s-week').value);
     S.data.settings.calorieGoal = isFinite(calorie) && calorie >= 0 ? Math.round(calorie) : 2000;
-    S.data.settings.playLimitMin = isFinite(limitMin) && limitMin >= 0 ? Math.round(limitMin) : 120;
     S.data.settings.weekStart = weekStart === 0 ? 0 : 1;
     commit();
     showToast('设置已保存');
   };
-  ['#s-calorie', '#s-limit', '#s-week'].forEach((sel) => {
+  ['#s-calorie', '#s-week'].forEach((sel) => {
     view.querySelector(sel).addEventListener('change', saveSetting);
   });
 }
@@ -3703,9 +3621,7 @@ const home = __modules['home'];
 const plan = __modules['plan'];
 const fitness = __modules['fitness'];
 const diet = __modules['diet'];
-const play = __modules['play'];
 const settings = __modules['settings'];
-
 
 
 
@@ -3720,7 +3636,6 @@ const routes = {
   plan: { title: '今日计划', render: plan.render },
   fitness: { title: '健身计划', render: fitness.render },
   diet: { title: '饮食计划', render: diet.render },
-  play: { title: '游戏娱乐', render: play.render },
   settings: { title: '数据与设置', render: settings.render },
 };
 
