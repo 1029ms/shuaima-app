@@ -4182,7 +4182,7 @@ const { THEMES, PATTERNS, applyTheme, normalizeTheme, themeById, computeBg, comp
 
 
 
-const APP_VERSION = '1.19.0';
+const APP_VERSION = '1.19.1';
 const UPDATE_URL = 'https://1029ms.github.io/shuaima-app/version.json';
 
 function versionToNum(v) {
@@ -4696,6 +4696,28 @@ window.addEventListener('hashchange', renderRoute);
   renderRoute();
 })();
 
+/* ============================================================
+ * 电脑版：页面心跳 + 关窗即退出
+ * 关闭 app 窗口后服务几秒内自动退出，再次双击只开一个窗口
+ * ============================================================ */
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+  const pingServer = () => {
+    try {
+      fetch('/api/ping', { method: 'POST', cache: 'no-store' }).catch(() => {});
+    } catch (e) {
+      /* ignore */
+    }
+  };
+  pingServer();
+  setInterval(pingServer, 15000);
+  window.addEventListener('pagehide', () => {
+    try {
+      navigator.sendBeacon('/api/bye');
+    } catch (e) {
+      /* ignore */
+    }
+  });
+}
 return {};
 })();
 
