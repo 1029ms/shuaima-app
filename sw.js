@@ -1,5 +1,5 @@
 /* 帅马的APP · 苹果版离线缓存 */
-const CACHE = 'shuaima-ios-v9';
+const CACHE = 'shuaima-ios-v12';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -24,6 +24,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  try { if (new URL(event.request.url).pathname.endsWith('version.json')) return; } catch (e) {}
   event.respondWith(
     caches.match(event.request).then((hit) => {
       if (hit) return hit;
