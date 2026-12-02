@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f7d6f">
-<title>帅马的APP · 手机版</title>
+<title>abandon · 手机版</title>
 <link rel="icon" href="data:,">
 <style>
 /* ============================================================
@@ -1100,11 +1100,424 @@ input, select, textarea { background: var(--field-bg); color: var(--ink); border
 }
 .home-stack .memo-card { order: 1; }
 .home-stack .plan-card { order: 2; }
+/* ============================================================
+ * v1.12：首页日期/时间/完成度放到导航栏右上角
+ * ============================================================ */
+.topbar { position: relative; }
+.topbar-meta {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  line-height: 1.35;
+  color: var(--muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+.topbar-meta.hidden { display: none; }
+.topbar-meta .meta-date { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.topbar-meta .meta-sub { font-size: 10.5px; color: var(--muted); }
+@media (max-width: 760px) {
+  .topbar-meta .meta-date { font-size: 11.5px; }
+  .topbar-meta .meta-sub { font-size: 10px; }
+}
+/* ============================================================
+ * v1.13：备忘支持照片 / 语音（语音转文字）
+ * ============================================================ */
+.memo-form { align-items: center; }
+.memo-attach-btn { padding: 8px 10px; }
+.memo-attach-btn.recording {
+  background: #fdecec;
+  border-color: #e8b4b2;
+  color: #c0504d;
+  animation: recPulse 1s ease-in-out infinite;
+}
+@keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.memo-draft { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.draft-photo {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.draft-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.draft-voice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field-bg);
+}
+.draft-voice audio { height: 34px; max-width: 190px; }
+.draft-voice-label { font-size: 11.5px; color: var(--muted); }
+.draft-x {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.draft-voice .draft-x { position: static; }
+.memo-rec-tip {
+  font-size: 12px;
+  color: #c0504d;
+  background: var(--field-bg);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.memo-main { flex: 1; min-width: 0; }
+.memo-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.memo-photos img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  cursor: zoom-in;
+}
+.memo-voices { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.memo-voice audio { height: 34px; max-width: 230px; }
+.memo-voice-text { font-size: 12px; color: var(--muted); margin-top: 2px; }
+/* ============================================================
+ * v1.14：每天首次进入今日计划，撕日历动画
+ * ============================================================ */
+.cal-tear {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(18, 24, 21, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: calFadeIn 0.3s ease;
+}
+.cal-tear.out { animation: calFadeOut 0.45s ease forwards; }
+@keyframes calFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes calFadeOut { to { opacity: 0; } }
+
+.cal-scene { position: relative; width: 250px; height: 330px; perspective: 1000px; }
+.cal-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: #fffdf7;
+  border: 1px solid #e8e0d0;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 54px;
+  color: #2b2a26;
+  overflow: hidden;
+}
+.cal-back { background: #f3f7f4; }
+.cal-rings {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 74px;
+}
+.cal-rings i {
+  width: 14px;
+  height: 28px;
+  border-radius: 99px;
+  border: 3px solid #b9b3a6;
+  background: transparent;
+}
+.cal-front .cal-rings i { border-color: #8f887b; }
+.cal-month { font-size: 15px; letter-spacing: 3px; color: #8a857a; }
+.cal-day { font-size: 96px; font-weight: 800; line-height: 1.05; letter-spacing: -2px; }
+.cal-front .cal-day { color: #b4552f; }
+.cal-back .cal-day { color: #2f7d6f; }
+.cal-week { font-size: 14px; color: #6f6a5e; }
+.cal-hint { margin-top: auto; margin-bottom: 26px; font-size: 12.5px; color: #8a857a; }
+.cal-slip { margin-top: auto; margin-bottom: 26px; font-size: 12.5px; color: #b4552f; }
+.cal-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -46px;
+  text-align: center;
+  color: #eef2ee;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.cal-tear .cal-front {
+  transform-origin: 10% 0%;
+  animation: tearPage 1.6s cubic-bezier(0.35, 0.05, 0.55, 1) 0.7s forwards;
+}
+@keyframes tearPage {
+  0% { transform: rotate(0) translate(0, 0); }
+  10% { transform: rotate(-2.4deg) translate(-4px, -10px); }
+  100% { transform: rotate(-17deg) translate(-14px, 135%) scale(0.9); opacity: 0; }
+}
+.cal-tear .cal-back { animation: revealPage 0.8s ease 0.1s both; }
+@keyframes revealPage { from { transform: scale(0.94); opacity: 0.7; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 760px) {
+  .cal-scene { width: 220px; height: 300px; }
+  .cal-day { font-size: 80px; }
+  .cal-rings { gap: 64px; }
+}
+/* ============================================================
+ * v1.15 abandon：品牌 + 词典开场动画
+ * ============================================================ */
+.brand-mark {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.intro { background: radial-gradient(circle at 50% 18%, #f7fbf8, #e9f2ec 58%, #dfeae2); }
+.dict-wrap {
+  position: relative;
+  width: min(420px, 86vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.dict-page {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  background: #fffdf8;
+  color: #2b2a26;
+  border: 1px solid #e8e2d4;
+  box-shadow: 0 24px 60px rgba(30, 40, 34, 0.18), inset 0 0 0 6px #fffefb;
+  padding: 26px 30px 28px;
+  animation: dictIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes dictIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.dict-page::before {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: -10px;
+  width: 14px;
+  height: 44px;
+  background: #c0504d;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 3px 8px rgba(192, 80, 77, 0.3);
+}
+.dict-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: repeating-linear-gradient(0deg, transparent 0 27px, rgba(43, 42, 38, 0.045) 27px 28px);
+  pointer-events: none;
+}
+.dict-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #9b9588;
+  letter-spacing: 1px;
+}
+.dict-word {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  margin: 18px 0 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 11vw, 56px);
+  font-weight: 700;
+  color: #2f4a41;
+  letter-spacing: 1px;
+}
+.dict-word span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(-16px) rotateX(60deg);
+  animation: letterIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.dict-word span:nth-child(1) { animation-delay: 0.55s; }
+.dict-word span:nth-child(2) { animation-delay: 0.72s; }
+.dict-word span:nth-child(3) { animation-delay: 0.89s; }
+.dict-word span:nth-child(4) { animation-delay: 1.06s; }
+.dict-word span:nth-child(5) { animation-delay: 1.23s; }
+.dict-word span:nth-child(6) { animation-delay: 1.4s; }
+.dict-word span:nth-child(7) { animation-delay: 1.57s; }
+@keyframes letterIn { to { opacity: 1; transform: none; } }
+.dict-meaning {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 2px 0 10px;
+  font-size: 18px;
+  letter-spacing: 8px;
+  color: #6b6558;
+}
+.dict-strike {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 3px;
+  background: #c0504d;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  border-radius: 2px;
+  animation: strike 0.45s ease 2.05s forwards;
+}
+@keyframes strike { to { width: 96px; } }
+.dict-zh { animation: dimZh 0.5s ease 2.5s forwards; }
+@keyframes dimZh { to { opacity: 0.35; } }
+.dict-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ddd5c6, transparent);
+  margin: 8px 0 12px;
+  opacity: 0;
+  animation: fadeUp 0.5s ease 2.6s forwards;
+}
+.dict-tag {
+  text-align: center;
+  font-size: 12.5px;
+  letter-spacing: 2px;
+  color: #8d8779;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 2.8s forwards;
+}
+.dict-slogan {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #26443a;
+  margin-top: 6px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 3.05s forwards;
+}
+.dict-slogan b { color: #c0504d; position: relative; }
+.dict-slogan b::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 6px;
+  background: rgba(192, 80, 77, 0.18);
+  border-radius: 3px;
+}
+.dict-note {
+  text-align: center;
+  font-size: 12.5px;
+  color: #8d8779;
+  margin-top: 8px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 3.3s forwards;
+}
+.dict-bar {
+  height: 5px;
+  background: #efe9dc;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 20px;
+}
+.dict-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #2f7d6f, #57b79f);
+  animation: dictBar 2.6s ease 0.9s forwards;
+}
+@keyframes dictBar { to { width: 100%; } }
+.dict-badge {
+  font-size: 12.5px;
+  color: #2f7d6f;
+  background: rgba(47, 125, 111, 0.1);
+  border: 1px solid rgba(47, 125, 111, 0.25);
+  padding: 7px 16px;
+  border-radius: 99px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 3.55s forwards;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.dict-wrap .intro-skip { position: absolute; right: 0; bottom: -46px; }
+/* ============================================================
+ * v1.16：abandon 语录条 + 品牌签名
+ * ============================================================ */
+.abandon-line {
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  padding: 3px 10px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.92;
+}
+.abandon-line .q-ab {
+  color: var(--accent);
+  font-weight: 700;
+  font-style: normal;
+}
+.sidebar-quote {
+  font-size: 11.5px;
+  color: var(--accent);
+  line-height: 1.5;
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+@media (max-width: 760px) {
+  .abandon-line { font-size: 10.5px; padding: 2px 8px 4px; }
+}
+/* ============================================================
+ * v1.17：选定 logo（咖啡与清单）品牌标
+ * ============================================================ */
+.brand-mark.brand-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: transparent;
+  padding: 0;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.brand-logo svg { width: 100%; height: 100%; display: block; }
+
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="帅马的APP">
+<meta name="apple-mobile-web-app-title" content="abandon">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -1113,38 +1526,27 @@ input, select, textarea { background: var(--field-bg); color: var(--ink); border
 
 <!-- ============ 首次打开的开场动画 ============ -->
 <div id="intro" class="intro hidden" aria-hidden="true">
-  <div class="intro-scene">
-    <div class="intro-sky"></div>
-    <div class="intro-sun"></div>
-    <div class="intro-cloud c1"></div>
-    <div class="intro-cloud c2"></div>
-    <svg class="intro-horse" viewBox="0 0 220 170" aria-hidden="true">
-      <path class="horse-tail" d="M50 96 C30 88 20 100 24 112 C36 106 46 106 54 110 Z" fill="#8a5a35"/>
-      <ellipse cx="110" cy="102" rx="52" ry="30" fill="#c98a5b"/>
-      <g class="leg leg1"><rect x="76" y="124" width="10" height="26" rx="5" fill="#a86f47"/></g>
-      <g class="leg leg2"><rect x="96" y="126" width="10" height="24" rx="5" fill="#b57a4e"/></g>
-      <g class="leg leg3"><rect x="124" y="124" width="10" height="26" rx="5" fill="#a86f47"/></g>
-      <g class="leg leg4"><rect x="144" y="126" width="10" height="24" rx="5" fill="#b57a4e"/></g>
-      <path d="M140 88 L158 62 L178 72 L160 102 Z" fill="#c98a5b"/>
-      <ellipse cx="174" cy="58" rx="20" ry="16" fill="#d99968"/>
-      <path d="M160 48 L151 35 L164 42 Z" fill="#8a5a35"/>
-      <circle cx="180" cy="54" r="3" fill="#3d2a1d"/>
-      <ellipse cx="189" cy="63" rx="7" ry="6" fill="#b57a4e"/>
-      <path class="horse-mane" d="M154 42 C142 30 148 18 160 25 C153 33 158 38 168 38 Z" fill="#6b4a2f"/>
-      <circle cx="196" cy="74" r="5" fill="#2f7d6f" opacity=".9"/>
-      <path d="M193 74 l2.2 2.4 4-4.6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <div class="intro-ground"></div>
-    <div class="intro-date" id="intro-date"></div>
-    <div class="intro-title"><span>自</span><span>律</span><span>的</span><span>一</span><span>天</span></div>
-    <div class="intro-steps">
-      <span class="intro-step s1">📋 列计划</span>
-      <span class="intro-step s2">💪 去锻炼</span>
-      <span class="intro-step s3">🍱 好好吃</span>
-      <span class="intro-step s4">🌙 早点睡</span>
+  <div class="dict-wrap">
+    <div class="dict-page">
+      <div class="dict-head">
+        <span class="dict-index">A · 第 1 页</span>
+        <span class="dict-pos">v.</span>
+      </div>
+      <div class="dict-word" aria-label="abandon">
+        <span>a</span><span>b</span><span>a</span><span>n</span><span>d</span><span>o</span><span>n</span>
+      </div>
+      <div class="dict-meaning">
+        <span class="dict-zh">放弃</span>
+        <span class="dict-strike"></span>
+      </div>
+      <div class="dict-divider"></div>
+      <div class="dict-tag">四级词表 · 字典的第一个词</div>
+      <div class="dict-slogan">是<b>起点</b>，不是终点</div>
+      <div class="dict-note">始于 abandon，却绝不归于 abandon</div>
+
+      <div class="dict-bar"><i></i></div>
     </div>
-    <div class="intro-bar"><i></i></div>
-    <div class="intro-quote">自律不是逼自己，是让每天都有方向</div>
+    <div class="dict-badge">起于 abandon，不终于放弃</div>
     <button class="intro-skip" id="intro-skip" type="button">跳过</button>
   </div>
 </div>
@@ -1152,8 +1554,19 @@ input, select, textarea { background: var(--field-bg); color: var(--ink); border
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <span class="brand-mark">🐴</span>
-      <span class="brand-name">帅马的APP</span>
+      <span class="brand-mark brand-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#f4e7d3"/>
+  <ellipse cx="176" cy="430" rx="104" ry="18" fill="#e3d0b2"/>
+  <path d="M96 300h160v78a54 54 0 0 1-54 54h-52a54 54 0 0 1-54-54z" fill="#fffdf7" stroke="#c9b294" stroke-width="10"/>
+  <path d="M256 320h18a34 34 0 0 1 0 68h-18" fill="none" stroke="#c9b294" stroke-width="14"/>
+  <path d="M140 276c-14-18-14-30 0-46M182 276c-14-18-14-30 0-46M224 276c-14-18-14-30 0-46" fill="none" stroke="#c9b294" stroke-width="11" stroke-linecap="round"/>
+  <rect x="318" y="120" width="150" height="200" rx="20" fill="#fffdf7" stroke="#ddd0b9" stroke-width="8"/>
+  <rect x="348" y="104" width="90" height="30" rx="15" fill="#e8896a"/>
+  <path d="M342 190l18 18 28-32" fill="none" stroke="#2f7d6f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M342 244l18 18 28-32" fill="none" stroke="#2f7d6f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M342 288h84" stroke="#e5dac4" stroke-width="10" stroke-linecap="round"/>
+</svg></span>
+      <span class="brand-name">abandon</span>
     </div>
     <nav class="nav" id="nav">
       <a class="nav-item" data-route="home" href="#/home"><span class="nav-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4.8 15.8 16 6l11.2 9.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="#f6c27a"/><path d="M8 14.5V25a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V14.5" fill="#fff3e0" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><rect x="13" y="19.5" width="6" height="7.5" rx="2" fill="#8fd0c0" stroke="currentColor" stroke-width="1.8"/><path d="M11.5 12.2h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="nav-text">首页</span></a>
@@ -1163,6 +1576,7 @@ input, select, textarea { background: var(--field-bg); color: var(--ink); border
       <a class="nav-item" data-route="settings" href="#/settings"><span class="nav-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="4.4" fill="#e7d6f7" stroke="currentColor" stroke-width="2.2"/><path d="M16 4.8v3.4M16 23.8v3.4M4.8 16h3.4M23.8 16h3.4M8 8l2.4 2.4M21.6 21.6 24 24M24 8l-2.4 2.4M10.4 21.6 8 24" stroke="#8a6fb0" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="nav-text">设置</span></a>
     </nav>
     <div class="sidebar-foot">
+      <div class="sidebar-quote">始于 abandon，不终于放弃</div>
       <div class="sidebar-note">数据保存在 D 盘</div>
     </div>
   </aside>
@@ -1171,7 +1585,9 @@ input, select, textarea { background: var(--field-bg); color: var(--ink); border
     <div class="sticky-head">
       <header class="topbar">
         <h1 id="page-title">首页</h1>
-</header>
+        <div class="topbar-meta hidden" id="topbar-meta"></div>
+      </header>
+      <div class="abandon-line" id="abandon-line"></div>
     </div>
 
     <div class="load-error hidden" id="load-error"></div>
@@ -1581,6 +1997,51 @@ function applyTheme(raw) {
 return { THEMES, PATTERNS, themeById, defaultTheme, normalizeTheme, isDarkColor, computeBg, computeNavBg, computeNavLine, computePanel, computeFieldBg, computeFieldBgHover, applyTheme };
 })();
 
+__modules['quotes'] = (function () {
+'use strict';
+/* ============================================================
+ * abandon 语录
+ * 主题：abandon 是词表/字典的第一个词，是起点，不是终点；
+ *      自律就是拒绝抵达“放弃”这个结局。
+ * 用于顶部状态栏随页面/日期轮换展示。
+ * ============================================================ */
+
+const ABANDON_QUOTES = [
+  '始于 abandon，却绝不归于 abandon',
+  'abandon 是词表的开端，不是你的退场',
+  '起于 abandon，不终于放弃',
+  '第一词是放弃，第一选择是坚持',
+  '始于词首，拒于弃局',
+  '它是单词表的起点，绝不能是你的终点',
+  '所有征程，都会先看见 abandon',
+  '每一次坚持，都是在远离 abandon',
+  'Abandon 是序章，不是终局',
+  '打开即是 abandon，前行就是战胜它',
+  'Abandon，是你清单上的头号敌人',
+  '真正的开始，是拒绝在开始就放弃',
+];
+
+/**
+ * 取一条本页建议展示的语录：
+ * 按「日期 + 模块序号」轮换，每天各页都会换一句。
+ */
+function quoteFor(routeIndex) {
+  const d = new Date();
+  const dayNo = Math.floor(
+    (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 86400000
+  );
+  const idx = (((dayNo + (routeIndex || 0)) % ABANDON_QUOTES.length) + ABANDON_QUOTES.length) % ABANDON_QUOTES.length;
+  return ABANDON_QUOTES[idx];
+}
+
+/** 把句子里的 abandon 高亮出来 */
+function highlightAbandon(text) {
+  return String(text).replace(/abandon/gi, (m) => `<b class="q-ab">${m}</b>`);
+}
+
+return { ABANDON_QUOTES, quoteFor, highlightAbandon };
+})();
+
 __modules['foods-data'] = (function () {
 'use strict';
 /* ============================================================
@@ -1952,6 +2413,7 @@ function defaultData() {
       theme: normalizeTheme(null),
     },
     memos: [],
+    feedbacks: [],
     plans: {},
     exercises: [],
     workouts: [],
@@ -1962,6 +2424,33 @@ function defaultData() {
     playTimer: null,
     createdAt: now,
     updatedAt: now,
+  };
+}
+
+function normalizeMemo(m) {
+  const t = m && typeof m === 'object' ? m : {};
+  const text = typeof t.text === 'string' ? t.text : '';
+  const photos = Array.isArray(t.photos)
+    ? t.photos.filter((p) => typeof p === 'string' && p.indexOf('data:image/') === 0).slice(0, 6)
+    : [];
+  const voices = Array.isArray(t.voices)
+    ? t.voices
+        .filter((v) => v && typeof v.dataUrl === 'string')
+        .slice(0, 4)
+        .map((v) => ({
+          id: v.id || 'voice_' + Math.random().toString(36).slice(2, 8),
+          dataUrl: v.dataUrl,
+          mime: typeof v.mime === 'string' ? v.mime : 'audio/webm',
+          duration: typeof v.duration === 'number' ? v.duration : 0,
+          transcript: typeof v.transcript === 'string' ? v.transcript : '',
+        }))
+    : [];
+  return {
+    id: t.id || 'memo_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    text,
+    createdAt: typeof t.createdAt === 'string' ? t.createdAt : new Date().toISOString(),
+    photos,
+    voices,
   };
 }
 
@@ -1981,7 +2470,12 @@ function normalize(raw) {
     d.settings.foodSeeded = raw.settings.foodSeeded === true;
     d.settings.theme = normalizeTheme(raw.settings.theme);
   }
-  if (Array.isArray(raw.memos)) d.memos = raw.memos.filter((m) => m && typeof m.text === 'string');
+  if (Array.isArray(raw.memos)) {
+    d.memos = raw.memos
+      .filter((m) => m && (typeof m.text === 'string' || Array.isArray(m.photos) || Array.isArray(m.voices)))
+      .map(normalizeMemo);
+  }
+  if (Array.isArray(raw.feedbacks)) d.feedbacks = raw.feedbacks.filter((f) => f && typeof f.text === 'string');
   if (raw.plans && typeof raw.plans === 'object') {
     Object.keys(raw.plans).forEach((k) => {
       if (Array.isArray(raw.plans[k])) {
@@ -2066,7 +2560,7 @@ function downloadJson(text, filename) {
 function timestampName() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
-  return `帅马的APP数据-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.json`;
+  return `abandon数据-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.json`;
 }
 
 /* ---------- 保存状态订阅 ---------- */
@@ -2270,11 +2764,101 @@ return { OFFLINE, S, defaultData, mergeCommonFoods, ensureFoodsSeeded, onStatus,
 __modules['home'] = (function () {
 'use strict';
 const { S, commit } = __modules['store'];
-const { esc, uid, todayKey, fmtDateCn, weekdayCn, weekKeys, sum, formatMinutes, showToast } = __modules['utils'];
+const { esc, uid, todayKey, parseKey, weekdayCn, weekKeys, sum, formatMinutes, showToast } = __modules['utils'];
 const { ring } = __modules['charts'];
 
 
 
+
+let metaTimer = null;
+
+function dateLabel(key) {
+  const d = parseKey(key);
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${weekdayCn(key)}`;
+}
+
+function timeLabel() {
+  const n = new Date();
+  return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+}
+
+/* ---------- 备忘附件：照片 / 语音 ---------- */
+let pendingPhotos = [];
+let pendingVoices = [];
+let recorder = null;
+let recStream = null;
+let recChunks = [];
+let recStartAt = 0;
+let recAutoStop = null;
+let recognition = null;
+let recognizedText = '';
+
+function fmtSeconds(sec) {
+  const s = Math.max(0, Math.round(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('读取失败'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function compressImage(file, maxSide = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxSide || height > maxSide) {
+        const scale = maxSide / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      try {
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('图片读取失败'));
+    };
+    img.src = url;
+  });
+}
+
+function refreshDraft(view) {
+  const box = view.querySelector('#memo-draft');
+  if (!box) return;
+  const photos = pendingPhotos
+    .map((p, i) => `<div class="draft-photo"><img src="${p}" alt="照片"><button type="button" class="draft-x" data-remove-photo="${i}">×</button></div>`)
+    .join('');
+  const voices = pendingVoices
+    .map(
+      (v, i) => `<div class="draft-voice"><span class="draft-voice-label">🎤 ${fmtSeconds(v.duration)}${v.transcript ? ' · 已转文字' : ''}</span><audio controls preload="none" src="${v.dataUrl}"></audio><button type="button" class="draft-x" data-remove-voice="${i}">×</button></div>`
+    )
+    .join('');
+  if (!photos && !voices) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  box.classList.remove('hidden');
+  box.innerHTML = photos + voices;
+}
 
 function render(view) {
   const d = S.data;
@@ -2298,14 +2882,6 @@ function render(view) {
   const calLeft = goal - todayCal;
 
   view.innerHTML = `
-    <div class="home-head">
-      <div>
-        <div class="home-date">${esc(fmtDateCn(today))}</div>
-        <div class="home-sub">${esc(weekdayCn(today))} · 今天</div>
-      </div>
-      <div class="home-hint">${total ? `今天还有 ${total - done} 件事没完成` : '今天还没有安排，先去今日计划列几件'}</div>
-    </div>
-
     <section class="card">
       <div class="card-head"><h2>今日总览</h2><span class="muted">今天</span></div>
       <div class="stat-grid">
@@ -2365,21 +2941,45 @@ function render(view) {
       <section class="card memo-card">
         <div class="card-head">
           <h2>快速备忘</h2>
-          <span class="muted">想到什么先记下来</span>
+          <span class="muted">文字、照片、语音都行</span>
         </div>
-        <form class="inline-form" id="memo-form">
-          <input id="memo-input" type="text" maxlength="200" placeholder="比如：下班买牛奶" autocomplete="off">
+        <form class="inline-form memo-form" id="memo-form">
+          <input id="memo-input" type="text" maxlength="200" placeholder="想到什么记下来，也可加照片/语音" autocomplete="off">
+          <button type="button" class="btn ghost small memo-attach-btn" id="memo-photo-btn" title="添加照片">📷</button>
+          <button type="button" class="btn ghost small memo-attach-btn" id="memo-voice-btn" title="语音备忘（自动转文字）">🎤 语音</button>
           <button class="btn primary" type="submit">记下</button>
         </form>
+        <input type="file" id="memo-photo-input" accept="image/*" multiple class="hidden">
+        <div class="memo-draft hidden" id="memo-draft"></div>
+        <div class="memo-rec-tip hidden" id="memo-rec-tip">🔴 录音中… 再点一次“结束”完成（最长 60 秒，边说边转文字）</div>
         <ul class="memo-list">
           ${memos.length
             ? memos
                 .map(
                   (m) => `
             <li class="memo" data-memo="${esc(m.id)}">
-              <span class="memo-text">${esc(m.text)}</span>
+              <div class="memo-main">
+                ${m.text ? `<div class="memo-text">${esc(m.text)}</div>` : ''}
+                ${
+                  m.photos && m.photos.length
+                    ? `<div class="memo-photos">${m.photos.map((p) => `<img src="${p}" alt="照片" loading="lazy">`).join('')}</div>`
+                    : ''
+                }
+                ${
+                  m.voices && m.voices.length
+                    ? `<div class="memo-voices">${m.voices
+                        .map(
+                          (v) =>
+                            `<div class="memo-voice"><audio controls preload="none" src="${v.dataUrl}"></audio>${
+                              v.transcript ? `<div class="memo-voice-text">${esc(v.transcript)}</div>` : ''
+                            }</div>`
+                        )
+                        .join('')}</div>`
+                    : ''
+                }
+              </div>
               <span class="memo-actions">
-                <button class="icon-btn" data-act="to-plan" title="转为今日计划">转计划</button>
+                ${m.text ? '<button class="icon-btn" data-act="to-plan" title="转为今日计划">转计划</button>' : ''}
                 <button class="icon-btn danger" data-act="del" title="删除">删除</button>
               </span>
             </li>`
@@ -2418,6 +3018,18 @@ function render(view) {
     </div>
   `;
 
+  /* 导航栏右上角：日期（无年份）+ 时间 + 完成度 */
+  const metaEl = document.getElementById('topbar-meta');
+  if (metaEl) {
+    const paint = () => {
+      metaEl.innerHTML = `<span class="meta-date">${esc(dateLabel(today))}</span><span class="meta-sub">${timeLabel()} · 完成 ${done}/${total}</span>`;
+      metaEl.classList.remove('hidden');
+    };
+    paint();
+    clearInterval(metaTimer);
+    metaTimer = setInterval(paint, 30000);
+  }
+
   /* 今日计划勾选 */
   view.querySelectorAll('[data-toggle]').forEach((cb) => {
     cb.addEventListener('change', () => {
@@ -2430,24 +3042,181 @@ function render(view) {
     });
   });
 
-  /* 快速备忘 */
+  /* 快速备忘：文字 / 照片 / 语音（语音同步转文字） */
   const form = view.querySelector('#memo-form');
   const input = view.querySelector('#memo-input');
+  const photoBtn = view.querySelector('#memo-photo-btn');
+  const photoInput = view.querySelector('#memo-photo-input');
+  const voiceBtn = view.querySelector('#memo-voice-btn');
+  const recTip = view.querySelector('#memo-rec-tip');
+  const draftBox = view.querySelector('#memo-draft');
+
+  refreshDraft(view);
+
+  const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const nativeSpeech = !!(window.AndroidBridge && typeof window.AndroidBridge.startSpeech === 'function');
+  window.onSpeechResult = (text) => {
+    if (text) recognizedText = (recognizedText ? recognizedText + ' ' : '') + String(text).trim();
+  };
+
+  photoBtn.addEventListener('click', () => photoInput.click());
+  photoInput.addEventListener('change', async () => {
+    const files = Array.from(photoInput.files || []);
+    photoInput.value = '';
+    if (!files.length) return;
+    if (pendingPhotos.length + files.length > 4) {
+      showToast('一次最多附 4 张照片', 'error');
+      return;
+    }
+    for (const file of files) {
+      try {
+        const dataUrl = await compressImage(file);
+        if (dataUrl) pendingPhotos.push(dataUrl);
+      } catch (e) {
+        console.warn('照片处理失败', e);
+      }
+    }
+    refreshDraft(view);
+  });
+
+  draftBox.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.removePhoto !== undefined) pendingPhotos.splice(Number(btn.dataset.removePhoto), 1);
+    if (btn.dataset.removeVoice !== undefined) pendingVoices.splice(Number(btn.dataset.removeVoice), 1);
+    refreshDraft(view);
+  });
+
+  function stopVoice() {
+    clearTimeout(recAutoStop);
+    if (recorder) {
+      try {
+        recorder.stop();
+      } catch (e) {
+        /* ignore */
+      }
+    }
+    if (recognition) {
+      try {
+        recognition.stop();
+      } catch (e) {
+        /* ignore */
+      }
+      recognition = null;
+    }
+    voiceBtn.classList.remove('recording');
+    voiceBtn.textContent = '🎤 语音';
+    if (recTip) recTip.classList.add('hidden');
+  }
+
+  voiceBtn.addEventListener('click', async () => {
+    if (recorder) {
+      stopVoice();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('当前环境不支持录音', 'error');
+      return;
+    }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      showToast('没有麦克风权限，无法录音', 'error');
+      return;
+    }
+    recChunks = [];
+    recognizedText = '';
+    recorder = new MediaRecorder(recStream);
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size) recChunks.push(e.data);
+    };
+    recorder.onstop = async () => {
+      const seconds = (Date.now() - recStartAt) / 1000;
+      if (recStream) {
+        recStream.getTracks().forEach((t) => t.stop());
+        recStream = null;
+      }
+      const mime = recorder && recorder.mimeType ? recorder.mimeType : 'audio/webm';
+      const blob = new Blob(recChunks, { type: mime });
+      recChunks = [];
+      recorder = null;
+      if (!blob.size || seconds < 0.6) return;
+      try {
+        const dataUrl = await blobToDataUrl(blob);
+        pendingVoices.push({ id: uid(), dataUrl, mime, duration: seconds, transcript: recognizedText.trim() });
+        if (recognizedText.trim() && input) {
+          input.value = (input.value ? input.value + ' ' : '') + recognizedText.trim();
+        }
+        refreshDraft(view);
+        showToast(recognizedText.trim() ? '语音已保存，并转成了文字' : '语音已保存');
+      } catch (e) {
+        showToast('语音保存失败', 'error');
+      }
+    };
+    recStartAt = Date.now();
+    recorder.start();
+    voiceBtn.classList.add('recording');
+    voiceBtn.textContent = '⏹ 结束';
+    if (recTip) recTip.classList.remove('hidden');
+    recAutoStop = setTimeout(stopVoice, 60000);
+    if (nativeSpeech) {
+      try {
+        window.AndroidBridge.startSpeech();
+      } catch (e) {
+        /* ignore */
+      }
+    } else if (SRClass) {
+      try {
+        recognition = new SRClass();
+        recognition.lang = 'zh-CN';
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.onresult = (ev) => {
+          let txt = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) txt += ev.results[i][0].transcript;
+          }
+          if (txt) recognizedText = (recognizedText ? recognizedText + ' ' : '') + txt;
+        };
+        recognition.onerror = () => {};
+        recognition.start();
+      } catch (e) {
+        recognition = null;
+      }
+    }
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = input.value.trim();
-    if (!text) return;
-    S.data.memos.push({ id: uid(), text, createdAt: new Date().toISOString() });
+    if (!text && !pendingPhotos.length && !pendingVoices.length) {
+      showToast('写点内容，或加一张照片/一段语音', 'error');
+      return;
+    }
+    const rough = JSON.stringify(S.data).length + pendingPhotos.join('').length + pendingVoices.map((v) => v.dataUrl).length;
+    if (rough > 4500000) {
+      showToast('存储快满了，先删掉一些旧备忘/照片再存', 'error');
+      return;
+    }
+    S.data.memos.push({
+      id: uid(),
+      text,
+      createdAt: new Date().toISOString(),
+      photos: pendingPhotos.slice(),
+      voices: pendingVoices.slice(),
+    });
+    pendingPhotos = [];
+    pendingVoices = [];
+    stopVoice();
     commit();
-    input.value = '';
     render(view);
     showToast('已记下');
-    const again = view.querySelector('#memo-input');
-    if (again) again.focus();
   });
 
   view.querySelectorAll('.memo').forEach((li) => {
     li.addEventListener('click', (e) => {
+      const photo = e.target.closest('.memo-photos img');
+      if (photo) { window.open(photo.src, '_blank'); return; }
       const btn = e.target.closest('button[data-act]');
       if (!btn) return;
       const id = li.dataset.memo;
@@ -2459,6 +3228,7 @@ function render(view) {
         render(view);
         showToast('备忘已删除');
       } else if (btn.dataset.act === 'to-plan') {
+        if (!memo.text) return;
         if (!S.data.plans[today]) S.data.plans[today] = [];
         S.data.plans[today].push({
           id: uid(),
@@ -2565,7 +3335,7 @@ function render(view) {
       </div>
       <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
       <ul class="task-list">
-        ${sorted.length ? sorted.map(taskHtml).join('') : '<div class="empty">这一天还没有任务</div>'}
+        ${sorted.length ? sorted.map(taskHtml).join('') : '<div class="empty">这一天还没有任务 · 起于 abandon，不终于放弃</div>'}
       </ul>
       <div class="task-foot">
         <button class="btn ghost small" data-act="carry" ${prevUndone.length ? '' : 'disabled'}>
@@ -2695,6 +3465,65 @@ function render(view) {
     commit();
     render(view);
     showToast(`已顺延 ${prevUndone.length} 项`);
+  });
+
+  /* 每天首次进入“今日计划”：撕日历动画 */
+  maybeShowCalendarTear(view);
+}
+
+const CAL_SEEN_KEY = 'shuaima_cal_tear_date';
+
+function maybeShowCalendarTear(view) {
+  let seen = '';
+  try {
+    seen = localStorage.getItem(CAL_SEEN_KEY) || '';
+  } catch (e) {
+    seen = '';
+  }
+  const t = todayKey();
+  if (seen === t) return;
+  const y = addDays(t, -1);
+  const monthOf = (k) => parseInt(String(k).split('-')[1], 10);
+  const dayOf = (k) => parseInt(String(k).split('-')[2], 10);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'cal-tear';
+  overlay.innerHTML = `
+    <div class="cal-scene">
+      <div class="cal-card cal-back">
+        <div class="cal-rings"><i></i><i></i></div>
+        <div class="cal-month">${monthOf(t)}月</div>
+        <div class="cal-day">${dayOf(t)}</div>
+        <div class="cal-week">${weekdayCn(t)} · 今天</div>
+        <div class="cal-hint">新的一天，撕掉昨天</div>
+      </div>
+      <div class="cal-card cal-front">
+        <div class="cal-rings"><i></i><i></i></div>
+        <div class="cal-month">${monthOf(y)}月</div>
+        <div class="cal-day">${dayOf(y)}</div>
+        <div class="cal-week">${weekdayCn(y)} · 昨天</div>
+        <div class="cal-slip">撕下一页</div>
+      </div>
+      <div class="cal-tip">每天第一次进入今日计划时出现 · 点一下跳过</div>
+    </div>`;
+  view.appendChild(overlay);
+  try {
+    localStorage.setItem(CAL_SEEN_KEY, t);
+  } catch (e) {
+    /* ignore */
+  }
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    overlay.classList.add('out');
+    setTimeout(() => overlay.remove(), 480);
+  };
+  const timer = setTimeout(close, 2800);
+  overlay.addEventListener('click', () => {
+    clearTimeout(timer);
+    close();
   });
 }
 
@@ -3347,11 +4176,21 @@ return { render };
 __modules['settings'] = (function () {
 'use strict';
 const { S, commit, OFFLINE, exportBackup, importData } = __modules['store'];
-const { esc, showToast, readFileAsText } = __modules['utils'];
+const { esc, showToast, readFileAsText, openFormModal } = __modules['utils'];
 const { THEMES, PATTERNS, applyTheme, normalizeTheme, themeById, computeBg, computeNavBg } = __modules['theme'];
 
 
 
+
+const APP_VERSION = '1.19.0';
+const UPDATE_URL = 'https://1029ms.github.io/shuaima-app/version.json';
+
+function versionToNum(v) {
+  return String(v || '0')
+    .split('.')
+    .map((n) => parseInt(n, 10) || 0)
+    .reduce((acc, n) => acc * 1000 + n, 0);
+}
 
 function render(view) {
   const d = S.data;
@@ -3419,13 +4258,26 @@ function render(view) {
     </section>
 
     <section class="card">
+      <div class="card-head"><h2>版本与更新</h2><span class="muted">手机端可直接检查</span></div>
+      <div class="kv-list">
+        <div class="kv"><span class="kv-key">当前版本</span><span class="kv-val">v${APP_VERSION}</span></div>
+        <div class="kv"><span class="kv-key">更新状态</span><span class="kv-val" id="update-status">点下面按钮检查</span></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" data-act="check-update">检查更新</button>
+      </div>
+    </section>
+
+    <section class="card">
       <div class="card-head"><h2>关于</h2></div>
       <div class="kv-list">
-        <div class="kv"><span class="kv-key">版本</span><span class="kv-val">帅马的APP · 第五版</span></div>
+        <div class="kv"><span class="kv-key">版本</span><span class="kv-val">abandon · v${APP_VERSION}</span></div>
+        <div class="kv"><span class="kv-key">品牌语</span><span class="kv-val">始于 abandon，不终于放弃</span></div>
         <div class="kv"><span class="kv-key">运行方式</span><span class="kv-val">${OFFLINE ? '离线版：数据在手机本地，不需要电脑和网络' : '本地服务（仅监听 127.0.0.1:52790），不联网'}</span></div>
       </div>
       <div class="form-actions">
         <button class="btn ghost" data-act="replay-intro">重看开场动画</button>
+        <button class="btn ghost" data-act="feedback">意见反馈 / 投诉</button>
       </div>
     </section>
 
@@ -3442,6 +4294,106 @@ function render(view) {
   if (replayBtn) {
     replayBtn.addEventListener('click', () => {
       if (typeof window.showIntro === 'function') window.showIntro();
+    });
+  }
+
+  /* 检查更新（手机端可用） */
+  const updateBtn = view.querySelector('[data-act="check-update"]');
+  const statusEl = view.querySelector('#update-status');
+  if (updateBtn) {
+    updateBtn.addEventListener('click', async () => {
+      if (statusEl) statusEl.textContent = '检查中…';
+      updateBtn.disabled = true;
+      try {
+        const res = await fetch(UPDATE_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const info = await res.json();
+        const latest = String(info.version || '');
+        if (latest && versionToNum(latest) > versionToNum(APP_VERSION)) {
+          if (statusEl) statusEl.textContent = '发现新版本 v' + latest;
+          if (!confirm('发现新版本 v' + latest + '，是否立即更新？')) return;
+          if (window.AndroidBridge && typeof window.AndroidBridge.openUrl === 'function') {
+            window.AndroidBridge.openUrl(info.apk || info.url || UPDATE_URL.replace('version.json', ''));
+          } else if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) {
+              try {
+                await reg.update();
+              } catch (e) {
+                /* ignore */
+              }
+            }
+            location.reload();
+          } else {
+            window.open(info.url || UPDATE_URL.replace('version.json', ''), '_blank');
+          }
+        } else {
+          if (statusEl) statusEl.textContent = '已是最新版本 v' + APP_VERSION;
+          showToast('已经是最新版本');
+        }
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '暂时无法检查更新（需要联网）';
+        showToast('检查更新失败', 'error');
+      } finally {
+        updateBtn.disabled = false;
+      }
+    });
+  }
+
+  /* 意见反馈 / 投诉 */
+  const feedbackBtn = view.querySelector('[data-act="feedback"]');
+  if (feedbackBtn) {
+    feedbackBtn.addEventListener('click', () => {
+      openFormModal({
+        title: '意见反馈 / 投诉',
+        fields: [
+          { name: 'text', label: '想反馈或投诉的内容', type: 'textarea', rows: 4, required: true, placeholder: '哪里不好用、哪里出错、希望改成什么样…' },
+          { name: 'contact', label: '联系方式（可选，方便回复你）' },
+        ],
+        submitText: '保存并发送',
+        onSubmit(values) {
+          const text = String(values.text || '').trim();
+          if (!text) {
+            showToast('写点内容再提交', 'error');
+            return false;
+          }
+          const platform = OFFLINE ? (window.AndroidBridge ? 'apk' : 'pwa') : 'pc';
+          const fb = {
+            id: 'fb_' + Date.now().toString(36),
+            text,
+            contact: String(values.contact || '').trim(),
+            createdAt: new Date().toISOString(),
+            version: APP_VERSION,
+            platform,
+          };
+          if (!Array.isArray(S.data.feedbacks)) S.data.feedbacks = [];
+          S.data.feedbacks.push(fb);
+          commit();
+          const payload = '【abandon 反馈】v' + APP_VERSION + ' / ' + platform + '\n' + text + (fb.contact ? '\n联系方式：' + fb.contact : '');
+          const send = async () => {
+            if (window.AndroidBridge && typeof window.AndroidBridge.shareText === 'function') {
+              window.AndroidBridge.shareText(payload);
+              return;
+            }
+            if (navigator.share) {
+              try {
+                await navigator.share({ title: 'abandon 反馈', text: payload });
+                return;
+              } catch (e) {
+                /* 用户取消 */
+              }
+            }
+            try {
+              await navigator.clipboard.writeText(payload);
+              showToast('已保存并复制，可直接发给我');
+            } catch (e) {
+              showToast('已保存反馈');
+            }
+          };
+          send();
+          return true;
+        },
+      });
     });
   }
 
@@ -3569,11 +4521,13 @@ __modules['app'] = (function () {
 const { S, loadData, onStatus, commit, OFFLINE } = __modules['store'];
 const { esc, todayKey, fmtDateCn, weekdayCn } = __modules['utils'];
 const { applyTheme } = __modules['theme'];
+const { quoteFor, highlightAbandon } = __modules['quotes'];
 const home = __modules['home'];
 const plan = __modules['plan'];
 const fitness = __modules['fitness'];
 const diet = __modules['diet'];
 const settings = __modules['settings'];
+
 
 
 
@@ -3591,6 +4545,8 @@ const routes = {
   settings: { title: '设置', render: settings.render },
 };
 
+const ROUTE_ORDER = ['home', 'plan', 'fitness', 'diet', 'settings'];
+
 const view = document.getElementById('view');
 const titleEl = document.getElementById('page-title');
 const errorEl = document.getElementById('load-error');
@@ -3598,7 +4554,7 @@ const errorEl = document.getElementById('load-error');
 const STATE_TEXT = { idle: '已保存', saving: '保存中…', saved: '已保存', error: '保存失败' };
 
 /* ============ 开场动画 ============ */
-const INTRO_KEY = 'shuaima_intro_seen_v1';
+const INTRO_KEY = 'shuaima_intro_seen_v2';
 let introTimer = null;
 
 function introSeen() {
@@ -3632,12 +4588,13 @@ function playIntro() {
   const dateEl = document.getElementById('intro-date');
   if (dateEl) {
     const t = todayKey();
-    dateEl.textContent = `${fmtDateCn(t)} · ${weekdayCn(t)}`;
+    const now = new Date();
+    dateEl.textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${weekdayCn(t)}`;
   }
   el.classList.remove('hidden', 'out');
   el.classList.add('playing');
   clearTimeout(introTimer);
-  introTimer = setTimeout(closeIntro, 4800);
+  introTimer = setTimeout(closeIntro, 6000);
 }
 
 function bindIntro() {
@@ -3669,13 +4626,23 @@ function currentKey() {
   return routes[h] ? h : 'home';
 }
 
+function updateAbandonQuote(key) {
+  const el = document.getElementById('abandon-line');
+  if (!el) return;
+  const idx = ROUTE_ORDER.indexOf(key);
+  el.innerHTML = highlightAbandon(quoteFor(idx < 0 ? 0 : idx));
+}
+
 function renderRoute() {
   const key = currentKey();
   const route = routes[key];
   if (titleEl) titleEl.textContent = route.title;
+  const topMeta = document.getElementById('topbar-meta');
+  if (topMeta && key !== 'home') topMeta.classList.add('hidden');
   document.querySelectorAll('[data-route]').forEach((a) => {
     a.classList.toggle('active', a.dataset.route === key);
   });
+  updateAbandonQuote(key);
   try {
     route.render(view);
   } catch (e) {
