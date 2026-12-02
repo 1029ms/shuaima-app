@@ -1,5 +1,5 @@
 /* 帅马的APP · 苹果版离线缓存 */
-const CACHE = 'shuaima-ios-v12';
+const CACHE = 'shuaima-ios-v13';
 const ASSETS = [
   './index.html',
   './manifest.json',
